@@ -1,0 +1,77 @@
+/* Terminal app */
+
+.window-terminal .win-body { background: var(--crust); }
+
+.term {
+  height: min(60vh, 420px);
+  overflow: auto;
+  padding: 10px 12px 12px;
+  background: var(--crust);
+  color: var(--text);
+  font: 13px/1.55 var(--font-ui);
+  cursor: text;
+}
+/* When the window is maximised, snapped or full screen, the terminal fills it. */
+.window-terminal.maximized .win-body,
+.window-terminal.snapped .win-body { display: flex; flex-direction: column; }
+.window-terminal.maximized .term,
+.window-terminal.snapped .term { flex: 1; height: auto; }
+
+.term-row { white-space: pre-wrap; overflow-wrap: anywhere; }
+.term-row + .term-row { margin-top: 1px; }
+.term-echo { margin-top: 6px; }
+.term-file { color: var(--subtext); }
+
+.term-line { display: flex; align-items: baseline; margin-top: 6px; }
+.term-prompt { flex: none; white-space: pre; }
+.term-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  caret-color: var(--mauve);
+}
+
+.t-green { color: var(--green); }
+.t-blue { color: var(--blue); }
+.t-mauve { color: var(--mauve); }
+.t-peach { color: var(--peach); }
+.t-red { color: var(--red); }
+.t-dim { color: var(--overlay); }
+
+.neofetch { display: flex; gap: 22px; align-items: flex-start; margin: 4px 0; }
+.neofetch-logo {
+  margin: 0;
+  padding-top: 4px;
+  color: var(--mauve);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.15;
+}
+.neofetch-info { line-height: 1.55; }
+.term-swatches { display: inline-flex; gap: 0; margin-top: 6px; }
+.term-swatches i { width: 18px; height: 12px; display: block; }
+.term-swatches .s1 { background: var(--red); }
+.term-swatches .s2 { background: var(--peach); }
+.term-swatches .s3 { background: var(--green); }
+.term-swatches .s4 { background: var(--blue); }
+.term-swatches .s5 { background: var(--mauve); }
+.term-swatches .s6 { background: var(--pink); }
+
+@media (max-width: 640px) {
+  .window-terminal .win-body { display: flex; flex-direction: column; }
+  .term { flex: 1; height: auto; font-size: 12.5px; }
+  /* iPhones zoom in on inputs under 16px, so the input really is 16px but is drawn scaled
+     down to the same 12.5px as the rest of the terminal. */
+  .term-input {
+    font-size: 16px;
+    margin: -3px 0;
+    transform: scale(.78125);
+    transform-origin: left center;
+  }
+  .neofetch { flex-direction: column; gap: 8px; }
+}

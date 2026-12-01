@@ -1,0 +1,268 @@
+/* Documents shown in the Reader: serif headings, Inter body text. */
+
+/* Reader: a faint path line above each file. */
+.reader-path {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 12px;
+  background: var(--base);
+  border-bottom: 1px solid var(--surface0);
+  color: var(--overlay);
+  font: 11.5px/1.4 var(--font-ui);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Links that open another file inside TanOS get a small arrow. */
+.js .doc a[data-open]::after { content: " →"; font-size: .85em; }
+
+.doc {
+  padding: 28px 32px 32px;
+  font: 15.5px/1.7 var(--font-body);
+  color: var(--text);
+}
+
+.doc-photo {
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--mauve);
+  padding: 2px;
+  background: var(--base);
+}
+
+/* about_me.md: photo with the greeting beside it */
+.doc-intro { display: flex; align-items: center; gap: 22px; margin-bottom: 22px; }
+.doc-intro .doc-photo { flex: none; margin: 0; }
+.doc .doc-intro h1 { margin: 0; }   /* (more specific than .doc h1 below, so its bottom margin doesn't push the heading up) */
+.doc-intro .doc-photo { cursor: pointer; }
+/* One smooth full turn: speeds up, then eases to a stop. */
+.doc-photo.spin { animation: photo-spin 1.1s cubic-bezier(.45, 0, .25, 1); }
+@keyframes photo-spin {
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
+}
+@media (max-width: 640px) {
+  .doc-intro { gap: 16px; }
+  .doc-intro .doc-photo { width: 72px; height: 72px; }
+}
+
+.doc h1 {
+  margin: 0 0 18px;
+  font: 400 clamp(2.2rem, 7vw, 3rem)/1.05 var(--font-heading);
+  letter-spacing: -0.01em;
+}
+.doc h1 em {
+  background: linear-gradient(90deg, var(--mauve), var(--pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: .08em;
+  margin-right: -.06em;
+}
+
+.doc h2 {
+  margin: 0 0 14px;
+  font: 400 clamp(1.9rem, 6vw, 2.4rem)/1.1 var(--font-heading);
+  letter-spacing: -0.01em;
+}
+
+.doc p { margin: 0 0 14px; }
+
+/* Little decorative strips inside documents (from the original site). */
+.mini-term,
+.mini-ecg {
+  height: 44px;
+  margin: 0 0 20px;
+  border: 1px solid var(--surface0);
+  overflow: hidden;
+  background: var(--crust);
+}
+
+/* Mini terminal (about_me.md) */
+.mini-term {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  font: 13px/1 var(--font-ui);
+  white-space: nowrap;
+}
+.mini-dots { display: flex; gap: 6px; margin-right: 4px; }
+.mini-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.mini-dots i:nth-child(1) { background: var(--red); }
+.mini-dots i:nth-child(2) { background: var(--peach); }
+.mini-dots i:nth-child(3) { background: var(--green); }
+.mini-line { overflow: hidden; text-overflow: ellipsis; }
+.mini-line .t-blue { color: var(--blue); }
+.mini-line .t-green { color: var(--green); }
+.mini-out { color: var(--subtext); }
+.mini-caret {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  margin-left: 1px;
+  vertical-align: -3px;
+  background: var(--text);
+  animation: mini-blink 1s steps(1) infinite;
+}
+@keyframes mini-blink { 50% { opacity: 0; } }
+
+/* Heartbeat monitor (holorepository.md) */
+.mini-ecg {
+  margin: 4px 0 22px;
+  background-image:
+    linear-gradient(var(--surface0) 1px, transparent 1px),
+    linear-gradient(90deg, var(--surface0) 1px, transparent 1px);
+  background-size: 11px 11px;
+  background-position: -1px -1px;
+}
+.mini-ecg svg { display: block; width: 100%; height: 100%; }
+.mini-ecg path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.ecg-base { stroke: var(--surface1); stroke-width: 1.5; }
+.ecg-trace {
+  stroke: var(--red);
+  stroke-width: 2;
+  stroke-dasharray: 180 820;
+  animation: ecg-run 3.2s linear infinite;
+  filter: drop-shadow(0 0 3px var(--red));
+}
+@keyframes ecg-run { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+
+@media (max-width: 480px) {
+  .mini-term { font-size: 12px; padding: 0 12px; }
+  .mini-dots { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ecg-trace { animation: none; stroke-dasharray: none; }
+  .mini-caret { animation: none; }
+}
+
+/* A project's GitHub link, right under its title. */
+.doc .doc-repo { margin: -6px 0 8px; font: 500 12.5px/1.5 var(--font-ui); }
+.doc .doc-repo a { text-decoration: none; }
+.doc .doc-repo a:hover { text-decoration: underline; }
+.doc .doc-repo + .doc-meta { margin-top: 0; }
+
+/* A small line under a title: role, place, dates. */
+.doc .doc-meta {
+  margin: -6px 0 16px;
+  color: var(--overlay);
+  font: 12px/1.5 var(--font-ui);
+}
+
+.doc ul { margin: 0 0 14px; padding-left: 0; list-style: none; }
+.doc li { position: relative; margin: 0 0 6px; padding-left: 18px; }
+.doc li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: .72em;
+  width: 6px;
+  height: 6px;
+  background: var(--mauve);
+}
+
+.doc code {
+  padding: 1px 5px;
+  background: var(--mantle);
+  border: 1px solid var(--surface0);
+  font: 500 .85em/1 var(--font-ui);
+}
+.doc strong { font-weight: 500; color: var(--text); }
+
+/* Plain-text files (.txt) keep their spacing in the system font. */
+.doc pre {
+  margin: 0;
+  font: 13.5px/1.9 var(--font-ui);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Keep lines a comfortable length when the window is maximised. */
+.window.maximized .doc { max-width: 720px; margin: 0 auto; }
+
+.doc a {
+  color: var(--mauve);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.doc a:hover { text-decoration-thickness: 2px; }
+
+.doc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+.doc-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid var(--surface0);
+  background: var(--mantle);
+  color: var(--text);
+  text-decoration: none;
+  font: 500 12.5px/1 var(--font-ui);
+  transition: border-color .12s, color .12s;
+}
+.doc-links a:hover { border-color: var(--mauve); color: var(--mauve); }
+.doc-links svg { width: 14px; height: 14px; fill: currentColor; }
+
+@media (max-width: 640px) {
+  .doc { padding: 22px 18px 28px; }
+}
+
+/* Without JavaScript there's no desktop, just the plain page. */
+html:not(.js) .topbar,
+html:not(.js) .desktop { display: none; }
+html:not(.js) body { overflow: auto; background: var(--base); }
+html:not(.js) .doc { max-width: 640px; margin: 0 auto; }
+html:not(.js) .doc:first-child { padding-top: 48px; }
+html:not(.js) .doc + .doc { border-top: 1px solid var(--surface0); }
+
+/* With JavaScript the files wait off-screen until TanOS shows them in windows. */
+.js .content { display: none; }
+
+/* Tan_Kap_Resume.pdf: the pages as pictures (so it looks the same on every phone). */
+.doc-pdf { display: flex; flex-direction: column; gap: 14px; }
+.js .reader .doc-pdf { padding: 18px 18px 14px; background: var(--crust); min-height: 100%; }
+.js .reader .doc-pdf > h2 { display: none; }
+.pdf-pages { display: flex; flex-direction: column; gap: 14px; }
+.pdf-page {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, .45);
+}
+/* The download button: in the reader's path bar (moved there by reader.js), or on top of the
+   plain page without JavaScript. */
+.js .reader .pdf-box { display: none; }
+.reader-path.has-download { display: flex; align-items: center; gap: 10px; padding-top: 4px; padding-bottom: 4px; }
+.reader-path.has-download::before { content: ""; order: 1; flex: 1; }
+.reader-path .pdf-download { order: 2; }
+.pdf-download {
+  flex: none;
+  padding: 3px 10px;
+  border: 1px solid var(--mauve);
+  background: var(--mauve);
+  color: var(--crust) !important;
+  font: 600 11.5px/1.4 var(--font-ui) !important;
+  text-decoration: none !important;
+}
+@media (hover: hover) { .pdf-download:hover { background: transparent; color: var(--mauve) !important; } }
+.pdf-download:focus-visible { outline: 1.5px solid var(--mauve); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .js .reader .doc-pdf { padding: 12px 10px 10px; gap: 10px; }
+  .pdf-pages { gap: 10px; }
+}
+.window.maximized .doc-pdf { max-width: 920px; }
