@@ -219,8 +219,8 @@
     menu.hidden = false;
     // Keep it on screen.
     var w = menu.offsetWidth, h = menu.offsetHeight;
-    menu.style.left = Math.max(4, Math.min(x, window.innerWidth - w - 4)) + "px";
-    menu.style.top = Math.max(4, Math.min(y, window.innerHeight - h - 4)) + "px";
+    menu.style.left = Math.max(4, Math.min(x, TanOS.viewport().w - w - 4)) + "px";
+    menu.style.top = Math.max(4, Math.min(y, TanOS.viewport().h - h - 4)) + "px";
     returnFocus = returnFocus && !menu.contains(document.activeElement) ? returnFocus : document.activeElement;
     active = -1;
     menu.focus({ preventScroll: true });

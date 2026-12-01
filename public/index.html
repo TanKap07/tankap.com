@@ -151,6 +151,20 @@
     </ul>
   </article>
 
+  <article class="doc" id="bioreactor" data-path="projects/bioreactor.md">
+    <h2>Connected Bioreactor</h2>
+    <p class="doc-meta">Team project · C, Node-RED, Python</p>
+    <p>
+      A small networked bioreactor, built in a team of nine, with its own subsystems for
+      heating, pH control and stirring.
+    </p>
+    <ul>
+      <li>Subsystems for heating, pH control and motor agitation, written in C</li>
+      <li>An anomaly detection module in Python that spots sensor faults and unsafe operating conditions</li>
+      <li>A live monitoring and control dashboard in Node-RED, so operators can see every subsystem and change setpoints remotely</li>
+    </ul>
+  </article>
+
   <article class="doc" id="tankap-com" data-path="projects/tankap-com.md">
     <h2>tankap.com</h2>
     <p class="doc-repo"><a href="https://github.com/TanKap07/tankap.com" target="_blank" rel="noopener">github.com/TanKap07/tankap.com ↗</a></p>
@@ -169,6 +183,72 @@
     </ul>
   </article>
 
+  <article class="doc" id="grade-manager" data-path="projects/grade-manager.md">
+    <h2>Student Grade Manager</h2>
+    <p class="doc-meta">Team project · Java, Spring Boot, React, H2</p>
+    <p>
+      A full-stack web app, built with two teammates, for managing students, modules,
+      registrations and grades.
+    </p>
+    <ul>
+      <li>A Spring Boot REST API (Spring Data REST, H2) with a React frontend</li>
+      <li>Took over an undocumented legacy codebase and extended it with average grades per module and per student, and academic year tracking</li>
+      <li>Test-driven development with Maven, Checkstyle, SpotBugs and JaCoCo quality gates</li>
+      <li>Every task tracked in GitHub issues, and every change reviewed through a pull request</li>
+    </ul>
+  </article>
+
+  <article class="doc" id="patient-dashboard" data-path="projects/patient-dashboard.md">
+    <h2>Patient Data Dashboard</h2>
+    <p class="doc-meta">Java, Servlets, JSP</p>
+    <p>
+      A Java web app, following the MVC pattern, for exploring synthetic patient records loaded
+      from CSV files with up to 100,000 entries.
+    </p>
+    <ul>
+      <li>A generic <code>DataFrame</code> built on typed <code>Column</code> objects, and a <code>DataLoader</code> that copes with missing fields and edge cases in the CSV files</li>
+      <li>Servlet controllers and JSP views for browsing, keyword search and statistical queries</li>
+      <li>JSON export, and adding, editing and deleting records with changes written back to the CSV</li>
+    </ul>
+  </article>
+
+  <article class="doc" id="tetris-ai" data-path="projects/tetris-ai.md">
+    <h2>Tetris AI</h2>
+    <p class="doc-meta">Python</p>
+    <p>
+      An AI that plays Tetris by itself, tuned to go for Tetrises.
+    </p>
+    <ul>
+      <li>Beam search that looks two pieces ahead, with a heuristic that changes as the game goes on</li>
+      <li>Discard and bomb strategies chosen by weighing gain against risk, with extra caution when the stack gets high</li>
+      <li>Seeded benchmarks against a random opponent, with visual and command-line tools for quick testing</li>
+    </ul>
+  </article>
+
+  <article class="doc" id="meallogger" data-path="projects/meallogger.md">
+    <h2>MealLogger</h2>
+    <p class="doc-meta">Team project · HTML, CSS, JavaScript, Firebase</p>
+    <p>
+      A web app for keeping track of daily meals, calories and macronutrients.
+    </p>
+    <ul>
+      <li>Built the nutrition calculations and the live progress bars that compare each day with your goals</li>
+      <li>Set up Firebase for sign-in, cloud storage and hosting</li>
+    </ul>
+  </article>
+
+  <article class="doc" id="marker-robot" data-path="projects/marker-robot.md">
+    <h2>Marker-Searching Robot</h2>
+    <p class="doc-meta">C</p>
+    <p>
+      A simulated robot that finds its own way around an arena and collects every marker in it.
+    </p>
+    <ul>
+      <li>The whole simulation in C with DrawApp: the arena, the robot, obstacles and markers</li>
+      <li>A search algorithm that lets the robot explore by itself until it has found every marker</li>
+    </ul>
+  </article>
+
   <article class="doc" id="gantek" data-path="experience/gantek.md">
     <h2>Gantek Technology</h2>
     <p class="doc-meta">DevOps / infrastructure engineering intern · Istanbul · Jul&nbsp;–&nbsp;Aug 2026</p>
@@ -181,6 +261,20 @@
       <li>Set up HAProxy load balancing with Keepalived virtual IPs, so the control plane fails over automatically</li>
       <li>Built Fluentd pipelines that parse Kubernetes security audit logs and forward structured events to a SIEM</li>
       <li>Fixed Linux networking and routing issues, and tuned container resource limits so pods stay up under load</li>
+    </ul>
+  </article>
+
+  <article class="doc" id="first-robotics" data-path="experience/first-robotics.md">
+    <h2>FIRST Robotics Competition</h2>
+    <p class="doc-meta">Team acihsrobotics · Programmer and strategy captain · Istanbul · Dec 2021&nbsp;–&nbsp;Jun 2025</p>
+    <p>
+      Four seasons on my school's FIRST Robotics Competition team, in the programming and
+      electronics department.
+    </p>
+    <ul>
+      <li>Programmed the robots' subsystems and helped wire up their electronics</li>
+      <li>Led the scouting and game analysis team as strategy captain</li>
+      <li>Part of a team that earned two trips to the championships in Houston, Texas, with the Chairman's Award and an Innovate Award (2022), a Finalist Award (2023) and the Impact Award (2024)</li>
     </ul>
   </article>
 
@@ -235,6 +329,7 @@
   </main>
 
   <script src="/js/tanos.js"></script>
+  <script src="/js/zoom.js"></script>
   <script src="/js/settings.js"></script>
   <script src="/js/topbar.js"></script>
   <script src="/js/audio.js"></script>
