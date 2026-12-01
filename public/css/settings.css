@@ -1,0 +1,62 @@
+/* Settings app */
+
+.settings { padding: 6px 18px 18px; font: 12.5px/1.5 var(--font-ui); color: var(--text); }
+.set-section { padding: 12px 0 14px; border-bottom: 1px solid var(--surface0); }
+.set-section:last-child { border-bottom: 0; padding-bottom: 0; }
+.set-title { margin: 0 0 10px; color: var(--mauve); font: 500 12px/1 var(--font-ui); }
+.set-title::before { content: "# "; color: var(--overlay); }
+.set-label { margin: 12px 0 6px; color: var(--subtext); }
+
+.set-choices, .set-savers { display: flex; flex-wrap: wrap; gap: 6px; }
+.set-choice, .set-preview, .wp-pick {
+  border: 1px solid var(--surface0);
+  background: var(--mantle);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .1s, color .1s, background-color .1s;
+}
+.set-choice { padding: 6px 10px; }
+.set-choice[aria-pressed="true"], .wp-pick[aria-pressed="true"] {
+  border-color: var(--mauve);
+  background: color-mix(in srgb, var(--mauve) 12%, var(--mantle));
+  color: var(--mauve);
+}
+@media (hover: hover) {
+  .set-choice:hover, .set-preview:hover, .wp-pick:hover { border-color: var(--mauve); }
+}
+.set-choice:focus-visible, .set-preview:focus-visible, .wp-pick:focus-visible { outline: none; border-color: var(--mauve); }
+/* Switched off (in the Matrix, everything except the Matrix's own wallpaper and screensaver). */
+.set-choice:disabled, .set-preview:disabled, .wp-pick:disabled { opacity: .35; cursor: not-allowed; border-color: var(--surface0); }
+.set-matrix-only[hidden] { display: none; }
+/* "Welcome to TanOS" (or "Welcome to the Matrix") at the top. */
+.set-welcome { margin: 14px 0 2px; color: var(--text); font: italic 400 26px/1.1 var(--font-heading); }
+/* The digital rain preview is drawn smaller, so the little swatch shows a few columns of code. */
+.wp-swatch[data-wp="rain"]::before { -webkit-mask-size: 96px 192px; mask-size: 96px 192px; }
+
+/* Wallpaper previews: each swatch draws its own pattern (see the [data-wp] rules in tanos.css). */
+.wp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.wp-pick { display: flex; flex-direction: column; gap: 5px; padding: 5px; text-align: left; }
+.wp-swatch {
+  position: relative;
+  display: block;
+  height: 46px;
+  overflow: hidden;
+  background: var(--base);
+  border: 1px solid var(--surface0);
+}
+.wp-swatch::before { content: ""; position: absolute; inset: 0; }
+/* The previews are small, so the pattern is drawn a little stronger. */
+.wp-swatch::before { opacity: calc(var(--wp-opacity, .065) * 2.2); }
+.wp-name { color: var(--subtext); font-size: 11px; }
+.wp-pick[aria-pressed="true"] .wp-name { color: var(--mauve); }
+
+.set-saver { display: flex; }
+.set-saver .set-choice { border-right: 0; }
+.set-preview { padding: 6px 8px; color: var(--subtext); }
+@media (hover: hover) { .set-preview:hover { color: var(--mauve); } }
+
+@media (max-width: 640px) {
+  .settings { padding: 4px 14px 18px; }
+  .wp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -1,0 +1,448 @@
+/* TanOS — base styles: colour tokens, fonts and the desktop. */
+
+/* Catppuccin Mocha (dark, default) */
+:root, :root[data-theme="dark"] {
+  --base: #1e1e2e;
+  --mantle: #181825;
+  --crust: #11111b;
+  --surface0: #313244;
+  --surface1: #45475a;
+  --surface2: #585b70;
+  --overlay: #7f849c;
+  --subtext: #a6adc8;
+  --text: #cdd6f4;
+  --mauve: #cba6f7;
+  --pink: #f5c2e7;
+  --lavender: #b4befe;
+  --peach: #fab387;
+  --yellow: #f9e2af;
+  --red: #f38ba8;
+  --green: #a6e3a1;
+  --blue: #89b4fa;
+  --grid: rgba(205, 214, 244, .06);
+  color-scheme: dark;
+}
+
+/* Matrix (secret): black and green only */
+:root[data-theme="matrix"] {
+  --base: #000000;
+  --mantle: #020a04;
+  --crust: #000000;
+  --surface0: #0b2a12;
+  --surface1: #124a1f;
+  --surface2: #1a6b2c;
+  --overlay: #1f9e3f;
+  --subtext: #29cc52;
+  --text: #00ff41;
+  --mauve: #00ff41;
+  --pink: #66ff8c;
+  --lavender: #33ff66;
+  --peach: #9dff57;
+  --yellow: #b8ffb0;
+  --red: #00e639;
+  --green: #00ff41;
+  --blue: #00cc33;
+  --grid: rgba(0, 255, 65, .07);
+  color-scheme: dark;
+}
+:root[data-theme="matrix"] body { text-shadow: 0 0 6px rgba(0, 255, 65, .25); }
+
+
+:root {
+  --font-ui: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-body: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: "Instrument Serif", Georgia, serif;
+  --grid-size: 32px;
+  --bar-h: 30px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  overflow: hidden;
+  background: var(--crust);
+  color: var(--text);
+  font: 15px/1.6 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Top bar: thin, full width, system font. */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: calc(var(--bar-h) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  background: var(--mantle);
+  border-bottom: 1px solid var(--surface0);
+  color: var(--subtext);
+  font: 500 12px/1 var(--font-ui);
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color .2s, border-color .2s;
+}
+.topbar-left { display: flex; align-items: center; }
+.topbar-right { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+
+/* Small text buttons in the top bar */
+.bar-btn {
+  margin-left: 8px;
+  padding: 0 4px;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  color: var(--subtext);
+  font: 500 12px/1 var(--font-ui);
+  cursor: pointer;
+}
+@media (hover: hover) { .bar-btn:hover { color: var(--mauve); } }
+.bar-btn[aria-pressed="true"] { color: var(--mauve); }
+.bar-btn:focus-visible { outline: 1.5px solid var(--mauve); outline-offset: 1px; }
+
+/* The logo in the top bar: "TanOS" in italic serif ("Matrix" in the Matrix). */
+.menu-btn { display: flex; align-items: center; gap: 7px; margin: 0 8px 0 -4px; color: var(--mauve); }
+/* The TK tile, used by the bouncing-logo screensaver. */
+.logo-mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 20px;
+  padding-right: 1px;
+  background: var(--crust);
+  border: 1px solid color-mix(in srgb, var(--mauve) 70%, transparent);
+  border-radius: 4px;          /* the same rounded tile as the TK favicon */
+  color: var(--mauve);
+  font: italic 400 14px/1 var(--font-heading);
+  letter-spacing: .02em;
+  transition: border-color .12s, background-color .12s;
+}
+.logo-word { color: var(--text); font: italic 400 17px/1 var(--font-heading); letter-spacing: .01em; transition: color .12s; }
+@media (hover: hover) { .menu-btn:hover .logo-word { color: var(--mauve); } }
+.menu-btn[aria-expanded="true"] .logo-word { color: var(--mauve); }
+
+/* The "/" menu */
+.menu {
+  position: fixed;
+  top: calc(var(--bar-h) + env(safe-area-inset-top) + 6px);
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 150000;
+  width: min(360px, calc(100vw - 24px));
+  background: var(--mantle);
+  border: 1px solid var(--mauve);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
+  font: 13px/1.4 var(--font-ui);
+}
+.menu[hidden] { display: none; }
+.menu-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--surface0);
+  outline: none;
+  background: var(--base);
+  color: var(--text);
+  font: inherit;
+  caret-color: var(--mauve);
+}
+.menu-input::placeholder { color: var(--overlay); }
+.menu-list { max-height: min(60vh, 380px); overflow: auto; margin: 0; padding: 4px; list-style: none; }
+.menu-item {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  color: var(--text);
+  cursor: pointer;
+}
+.menu-item.active { background: color-mix(in srgb, var(--mauve) 18%, transparent); }
+@media (hover: hover) { .menu-item:hover { background: color-mix(in srgb, var(--surface0) 70%, transparent); } }
+.menu-glyph svg { display: block; width: 16px; height: 16px; }
+.menu-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-hint { color: var(--overlay); font-size: 11px; }
+.menu-empty { padding: 10px; color: var(--overlay); }
+@media (max-width: 640px) { .menu-input { font-size: 16px; } }
+
+/* Right-click menu on the desktop */
+.ctx-menu {
+  position: fixed;
+  z-index: 150000;
+  min-width: 220px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--mantle);
+  border: 1px solid var(--mauve);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .35);
+  font: 12.5px/1.4 var(--font-ui);
+  outline: none;
+  animation: ctx-in .1s ease-out;
+}
+.ctx-menu[hidden] { display: none; }
+@keyframes ctx-in { from { opacity: 0; transform: translateY(-3px); } }
+.ctx-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 6px 10px;
+  color: var(--text);
+  cursor: pointer;
+  outline: none;
+}
+.ctx-item.active { background: color-mix(in srgb, var(--mauve) 18%, transparent); color: var(--mauve); }
+.ctx-hint { color: var(--overlay); }
+.ctx-sep { height: 1px; margin: 4px 6px; background: var(--surface0); }
+.ctx-heading { padding: 6px 10px 4px; color: var(--overlay); font-size: 11.5px; }
+.ctx-danger .ctx-label { color: var(--red); }
+/* Long-presses open TanOS's menu, not the phone's own callout. */
+.icon, .mini-icon, .sticky-bar, .titlebar { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+@media (prefers-reduced-motion: reduce) { .ctx-menu { animation: none; } }
+
+.topbar-title {
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.pulse { width: 34px; height: 12px; color: var(--red); }
+.pulse-base { opacity: .3; }
+/* A bright segment runs along the line, like a monitor. It is moved from JS (topbar.js). */
+.pulse-beat {
+  stroke-dasharray: 28 72;
+  filter: drop-shadow(0 0 2px currentColor);
+}
+@media (prefers-reduced-motion: reduce) { .pulse-beat { stroke-dasharray: none; } .pulse-base { opacity: 0; } }
+/* (A secret: it can be clicked, see topbar.js.) One hard beat, or a flatline with a beep-like flash. */
+.pulse { cursor: pointer; transform-origin: center; }
+.pulse-flat { opacity: 0; }
+.pulse.hard { animation: pulse-hard .35s ease-out; }
+@keyframes pulse-hard {
+  30% { transform: scale(1.45); filter: drop-shadow(0 0 4px var(--red)); }
+  100% { transform: none; filter: none; }
+}
+.pulse.flatline .pulse-base, .pulse.flatline .pulse-beat { opacity: 0; }
+.pulse.flatline .pulse-flat { opacity: 1; animation: pulse-beep 3.5s steps(1) forwards; }
+@keyframes pulse-beep {
+  0%, 12%, 24%, 36%, 48%, 60% { stroke: #fff; filter: drop-shadow(0 0 5px var(--red)) drop-shadow(0 0 2px #fff); }
+  6%, 18%, 30%, 42%, 54%, 66%, 100% { stroke: currentColor; filter: none; }
+}
+.clock { color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Clicking the clock starts the screensaver. */
+.clock-btn { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+@media (hover: hover) { .clock-btn:hover .clock { color: var(--mauve); } }
+
+.matrix-exit { margin-left: -2px; color: var(--mauve); }
+.matrix-exit[hidden] { display: none; }
+/* While ransom.exe has things locked, the way out of the Matrix is dimmed and does nothing. */
+.tanos-locked .matrix-exit { opacity: .4; cursor: not-allowed; pointer-events: none; }
+
+@media (max-width: 480px) {
+  .topbar { gap: 8px; }
+  .topbar-right { gap: 10px; }
+  .clock .date { display: none; }
+  .menu-btn { margin-right: 4px; }
+}
+
+/* The desktop fills the screen under the bar: base colour, a faint wallpaper pattern, and a soft
+   glow towards the centre (the pattern fades out towards the edges). */
+.desktop {
+  position: fixed;
+  inset: calc(var(--bar-h) + env(safe-area-inset-top)) 0 0 0;
+  background-color: var(--base);
+  transition: background-color .2s;
+}
+.desktop::before,
+.desktop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.desktop::before,
+.wp-swatch::before {
+  background: var(--text);
+  opacity: var(--wp-opacity, .065);
+  -webkit-mask: var(--wp-image) 0 0 / var(--wp-size) repeat;
+  mask: var(--wp-image) 0 0 / var(--wp-size) repeat;
+}
+.desktop::after { background: radial-gradient(ellipse at 50% 45%, transparent 35%, var(--base) 100%); }
+
+/* Wallpapers: small repeating patterns drawn as SVG masks, so the theme's text colour tints
+   them (Mocha and matrix each get their own). Chosen in Settings; waves is the default.
+   The same variables style the little previews in the Settings app. */
+[data-wp="grid"] { --wp-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M0 .5H32M.5 0V32' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E"); --wp-size: 32px 32px; --wp-opacity: .065; }
+[data-wp="dots"] { --wp-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='1.3'/%3E%3C/svg%3E"); --wp-size: 24px 24px; --wp-opacity: .16; }
+[data-wp="diagonal"] { --wp-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M-4 4L4-4M0 16L16 0M12 20L20 12' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E"); --wp-size: 16px 16px; --wp-opacity: .07; }
+[data-wp="waves"] { --wp-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 8Q12 2 24 8T48 8' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E"); --wp-size: 48px 16px; --wp-opacity: .09; }
+[data-wp="heartbeat"] { --wp-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='64'%3E%3Cpath d='M0 40H52l4-5 4 5h8l4 8 5-30 5 34 4-12h10q5-6 10 0H160' fill='none' stroke='black' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E"); --wp-size: 160px 64px; --wp-opacity: .1; }
+[data-wp="plain"] { --wp-image: none; --wp-opacity: 0; }
+/* Matrix only: columns of code, slowly falling (it's what the Matrix theme always uses). */
+[data-wp="rain"] { --wp-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27240%27 height=%27480%27 font-family=%27monospace%27 font-size=%2713%27%3E%3Ctext x=%274%27 y=%2777%27 fill-opacity=%271.00%27%3E%2A%3C/text%3E%3Ctext x=%274%27 y=%2761%27 fill-opacity=%270.69%27%3E1%3C/text%3E%3Ctext x=%274%27 y=%2745%27 fill-opacity=%270.62%27%3E2%3C/text%3E%3Ctext x=%274%27 y=%2729%27 fill-opacity=%270.56%27%3E:%3C/text%3E%3Ctext x=%274%27 y=%2713%27 fill-opacity=%270.50%27%3E3%3C/text%3E%3Ctext x=%274%27 y=%27477%27 fill-opacity=%270.44%27%3EB%3C/text%3E%3Ctext x=%274%27 y=%27461%27 fill-opacity=%270.38%27%3E.%3C/text%3E%3Ctext x=%274%27 y=%27445%27 fill-opacity=%270.31%27%3E1%3C/text%3E%3Ctext x=%274%27 y=%27429%27 fill-opacity=%270.25%27%3EZ%3C/text%3E%3Ctext x=%274%27 y=%27413%27 fill-opacity=%270.19%27%3E6%3C/text%3E%3Ctext x=%274%27 y=%27397%27 fill-opacity=%270.12%27%3E1%3C/text%3E%3Ctext x=%274%27 y=%27381%27 fill-opacity=%270.08%27%3E2%3C/text%3E%3Ctext x=%2724%27 y=%27221%27 fill-opacity=%271.00%27%3E7%3C/text%3E%3Ctext x=%2724%27 y=%27205%27 fill-opacity=%270.64%27%3E2%3C/text%3E%3Ctext x=%2724%27 y=%27189%27 fill-opacity=%270.54%27%3E:%3C/text%3E%3Ctext x=%2724%27 y=%27173%27 fill-opacity=%270.43%27%3ED%3C/text%3E%3Ctext x=%2724%27 y=%27157%27 fill-opacity=%270.32%27%3E1%3C/text%3E%3Ctext x=%2724%27 y=%27141%27 fill-opacity=%270.21%27%3E.%3C/text%3E%3Ctext x=%2724%27 y=%27125%27 fill-opacity=%270.11%27%3E3%3C/text%3E%3Ctext x=%2744%27 y=%27333%27 fill-opacity=%271.00%27%3E1%3C/text%3E%3Ctext x=%2744%27 y=%27317%27 fill-opacity=%270.70%27%3E.%3C/text%3E%3Ctext x=%2744%27 y=%27301%27 fill-opacity=%270.65%27%3E.%3C/text%3E%3Ctext x=%2744%27 y=%27285%27 fill-opacity=%270.60%27%3EC%3C/text%3E%3Ctext x=%2744%27 y=%27269%27 fill-opacity=%270.55%27%3E1%3C/text%3E%3Ctext x=%2744%27 y=%27253%27 fill-opacity=%270.50%27%3E7%3C/text%3E%3Ctext x=%2744%27 y=%27237%27 fill-opacity=%270.45%27%3E1%3C/text%3E%3Ctext x=%2744%27 y=%27221%27 fill-opacity=%270.40%27%3E:%3C/text%3E%3Ctext x=%2744%27 y=%27205%27 fill-opacity=%270.35%27%3E4%3C/text%3E%3Ctext x=%2744%27 y=%27189%27 fill-opacity=%270.30%27%3E9%3C/text%3E%3Ctext x=%2744%27 y=%27173%27 fill-opacity=%270.25%27%3ED%3C/text%3E%3Ctext x=%2744%27 y=%27157%27 fill-opacity=%270.20%27%3E4%3C/text%3E%3Ctext x=%2744%27 y=%27141%27 fill-opacity=%270.15%27%3E:%3C/text%3E%3Ctext x=%2744%27 y=%27125%27 fill-opacity=%270.10%27%3E3%3C/text%3E%3Ctext x=%2744%27 y=%27109%27 fill-opacity=%270.08%27%3E.%3C/text%3E%3Ctext x=%2764%27 y=%27285%27 fill-opacity=%271.00%27%3E3%3C/text%3E%3Ctext x=%2764%27 y=%27269%27 fill-opacity=%270.66%27%3E.%3C/text%3E%3Ctext x=%2764%27 y=%27253%27 fill-opacity=%270.56%27%3E.%3C/text%3E%3Ctext x=%2764%27 y=%27237%27 fill-opacity=%270.47%27%3E%2A%3C/text%3E%3Ctext x=%2764%27 y=%27221%27 fill-opacity=%270.38%27%3E6%3C/text%3E%3Ctext x=%2764%27 y=%27205%27 fill-opacity=%270.28%27%3EB%3C/text%3E%3Ctext x=%2764%27 y=%27189%27 fill-opacity=%270.19%27%3E3%3C/text%3E%3Ctext x=%2764%27 y=%27173%27 fill-opacity=%270.09%27%3E:%3C/text%3E%3Ctext x=%2784%27 y=%2745%27 fill-opacity=%271.00%27%3E1%3C/text%3E%3Ctext x=%2784%27 y=%2729%27 fill-opacity=%270.70%27%3E=%3C/text%3E%3Ctext x=%2784%27 y=%2713%27 fill-opacity=%270.65%27%3E6%3C/text%3E%3Ctext x=%2784%27 y=%27477%27 fill-opacity=%270.60%27%3EF%3C/text%3E%3Ctext x=%2784%27 y=%27461%27 fill-opacity=%270.55%27%3E%2B%3C/text%3E%3Ctext x=%2784%27 y=%27445%27 fill-opacity=%270.50%27%3E:%3C/text%3E%3Ctext x=%2784%27 y=%27429%27 fill-opacity=%270.45%27%3ED%3C/text%3E%3Ctext x=%2784%27 y=%27413%27 fill-opacity=%270.40%27%3E%24%3C/text%3E%3Ctext x=%2784%27 y=%27397%27 fill-opacity=%270.35%27%3EA%3C/text%3E%3Ctext x=%2784%27 y=%27381%27 fill-opacity=%270.30%27%3EE%3C/text%3E%3Ctext x=%2784%27 y=%27365%27 fill-opacity=%270.25%27%3E.%3C/text%3E%3Ctext x=%2784%27 y=%27349%27 fill-opacity=%270.20%27%3EE%3C/text%3E%3Ctext x=%2784%27 y=%27333%27 fill-opacity=%270.15%27%3EB%3C/text%3E%3Ctext x=%2784%27 y=%27317%27 fill-opacity=%270.10%27%3E9%3C/text%3E%3Ctext x=%2784%27 y=%27301%27 fill-opacity=%270.08%27%3E7%3C/text%3E%3Ctext x=%2784%27 y=%27413%27 fill-opacity=%271.00%27%3E%26lt%3B%3C/text%3E%3Ctext x=%2784%27 y=%27397%27 fill-opacity=%270.66%27%3E%24%3C/text%3E%3Ctext x=%2784%27 y=%27381%27 fill-opacity=%270.56%27%3E7%3C/text%3E%3Ctext x=%2784%27 y=%27365%27 fill-opacity=%270.47%27%3E2%3C/text%3E%3Ctext x=%2784%27 y=%27349%27 fill-opacity=%270.38%27%3E.%3C/text%3E%3Ctext x=%2784%27 y=%27333%27 fill-opacity=%270.28%27%3E9%3C/text%3E%3Ctext x=%2784%27 y=%27317%27 fill-opacity=%270.19%27%3EZ%3C/text%3E%3Ctext x=%2784%27 y=%27301%27 fill-opacity=%270.09%27%3EF%3C/text%3E%3Ctext x=%27104%27 y=%27381%27 fill-opacity=%271.00%27%3E9%3C/text%3E%3Ctext x=%27104%27 y=%27365%27 fill-opacity=%270.69%27%3E=%3C/text%3E%3Ctext x=%27104%27 y=%27349%27 fill-opacity=%270.63%27%3E2%3C/text%3E%3Ctext x=%27104%27 y=%27333%27 fill-opacity=%270.58%27%3E3%3C/text%3E%3Ctext x=%27104%27 y=%27317%27 fill-opacity=%270.52%27%3EZ%3C/text%3E%3Ctext x=%27104%27 y=%27301%27 fill-opacity=%270.46%27%3ED%3C/text%3E%3Ctext x=%27104%27 y=%27285%27 fill-opacity=%270.40%27%3E5%3C/text%3E%3Ctext x=%27104%27 y=%27269%27 fill-opacity=%270.35%27%3E%24%3C/text%3E%3Ctext x=%27104%27 y=%27253%27 fill-opacity=%270.29%27%3EA%3C/text%3E%3Ctext x=%27104%27 y=%27237%27 fill-opacity=%270.23%27%3E4%3C/text%3E%3Ctext x=%27104%27 y=%27221%27 fill-opacity=%270.17%27%3EF%3C/text%3E%3Ctext x=%27104%27 y=%27205%27 fill-opacity=%270.12%27%3ED%3C/text%3E%3Ctext x=%27104%27 y=%27189%27 fill-opacity=%270.08%27%3E1%3C/text%3E%3Ctext x=%27124%27 y=%2745%27 fill-opacity=%271.00%27%3E.%3C/text%3E%3Ctext x=%27124%27 y=%2729%27 fill-opacity=%270.70%27%3E%23%3C/text%3E%3Ctext x=%27124%27 y=%2713%27 fill-opacity=%270.64%27%3EA%3C/text%3E%3Ctext x=%27124%27 y=%27477%27 fill-opacity=%270.59%27%3EA%3C/text%3E%3Ctext x=%27124%27 y=%27461%27 fill-opacity=%270.54%27%3E%26lt%3B%3C/text%3E%3Ctext x=%27124%27 y=%27445%27 fill-opacity=%270.48%27%3EB%3C/text%3E%3Ctext x=%27124%27 y=%27429%27 fill-opacity=%270.43%27%3E=%3C/text%3E%3Ctext x=%27124%27 y=%27413%27 fill-opacity=%270.38%27%3EF%3C/text%3E%3Ctext x=%27124%27 y=%27397%27 fill-opacity=%270.32%27%3E.%3C/text%3E%3Ctext x=%27124%27 y=%27381%27 fill-opacity=%270.27%27%3E%23%3C/text%3E%3Ctext x=%27124%27 y=%27365%27 fill-opacity=%270.21%27%3EE%3C/text%3E%3Ctext x=%27124%27 y=%27349%27 fill-opacity=%270.16%27%3E2%3C/text%3E%3Ctext x=%27124%27 y=%27333%27 fill-opacity=%270.11%27%3E2%3C/text%3E%3Ctext x=%27124%27 y=%27317%27 fill-opacity=%270.08%27%3E8%3C/text%3E%3Ctext x=%27124%27 y=%27253%27 fill-opacity=%271.00%27%3E1%3C/text%3E%3Ctext x=%27124%27 y=%27237%27 fill-opacity=%270.64%27%3E%26gt%3B%3C/text%3E%3Ctext x=%27124%27 y=%27221%27 fill-opacity=%270.54%27%3E%26lt%3B%3C/text%3E%3Ctext x=%27124%27 y=%27205%27 fill-opacity=%270.43%27%3E9%3C/text%3E%3Ctext x=%27124%27 y=%27189%27 fill-opacity=%270.32%27%3E%2A%3C/text%3E%3Ctext x=%27124%27 y=%27173%27 fill-opacity=%270.21%27%3E.%3C/text%3E%3Ctext x=%27124%27 y=%27157%27 fill-opacity=%270.11%27%3E%2B%3C/text%3E%3Ctext x=%27144%27 y=%27157%27 fill-opacity=%271.00%27%3E%2B%3C/text%3E%3Ctext x=%27144%27 y=%27141%27 fill-opacity=%270.69%27%3EB%3C/text%3E%3Ctext x=%27144%27 y=%27125%27 fill-opacity=%270.62%27%3E0%3C/text%3E%3Ctext x=%27144%27 y=%27109%27 fill-opacity=%270.56%27%3EE%3C/text%3E%3Ctext x=%27144%27 y=%2793%27 fill-opacity=%270.50%27%3EB%3C/text%3E%3Ctext x=%27144%27 y=%2777%27 fill-opacity=%270.44%27%3E5%3C/text%3E%3Ctext x=%27144%27 y=%2761%27 fill-opacity=%270.38%27%3E=%3C/text%3E%3Ctext x=%27144%27 y=%2745%27 fill-opacity=%270.31%27%3E3%3C/text%3E%3Ctext x=%27144%27 y=%2729%27 fill-opacity=%270.25%27%3EF%3C/text%3E%3Ctext x=%27144%27 y=%2713%27 fill-opacity=%270.19%27%3E1%3C/text%3E%3Ctext x=%27144%27 y=%27477%27 fill-opacity=%270.12%27%3E6%3C/text%3E%3Ctext x=%27144%27 y=%27461%27 fill-opacity=%270.08%27%3E%24%3C/text%3E%3Ctext x=%27164%27 y=%2777%27 fill-opacity=%271.00%27%3EC%3C/text%3E%3Ctext x=%27164%27 y=%2761%27 fill-opacity=%270.67%27%3EC%3C/text%3E%3Ctext x=%27164%27 y=%2745%27 fill-opacity=%270.58%27%3EF%3C/text%3E%3Ctext x=%27164%27 y=%2729%27 fill-opacity=%270.50%27%3E2%3C/text%3E%3Ctext x=%27164%27 y=%2713%27 fill-opacity=%270.42%27%3E5%3C/text%3E%3Ctext x=%27164%27 y=%27477%27 fill-opacity=%270.33%27%3EE%3C/text%3E%3Ctext x=%27164%27 y=%27461%27 fill-opacity=%270.25%27%3EC%3C/text%3E%3Ctext x=%27164%27 y=%27445%27 fill-opacity=%270.17%27%3E:%3C/text%3E%3Ctext x=%27164%27 y=%27429%27 fill-opacity=%270.08%27%3E8%3C/text%3E%3Ctext x=%27184%27 y=%27429%27 fill-opacity=%271.00%27%3E:%3C/text%3E%3Ctext x=%27184%27 y=%27413%27 fill-opacity=%270.69%27%3E8%3C/text%3E%3Ctext x=%27184%27 y=%27397%27 fill-opacity=%270.62%27%3E%26lt%3B%3C/text%3E%3Ctext x=%27184%27 y=%27381%27 fill-opacity=%270.56%27%3ED%3C/text%3E%3Ctext x=%27184%27 y=%27365%27 fill-opacity=%270.50%27%3EB%3C/text%3E%3Ctext x=%27184%27 y=%27349%27 fill-opacity=%270.44%27%3E%2B%3C/text%3E%3Ctext x=%27184%27 y=%27333%27 fill-opacity=%270.38%27%3EC%3C/text%3E%3Ctext x=%27184%27 y=%27317%27 fill-opacity=%270.31%27%3E7%3C/text%3E%3Ctext x=%27184%27 y=%27301%27 fill-opacity=%270.25%27%3E4%3C/text%3E%3Ctext x=%27184%27 y=%27285%27 fill-opacity=%270.19%27%3E2%3C/text%3E%3Ctext x=%27184%27 y=%27269%27 fill-opacity=%270.12%27%3E5%3C/text%3E%3Ctext x=%27184%27 y=%27253%27 fill-opacity=%270.08%27%3E4%3C/text%3E%3Ctext x=%27204%27 y=%27349%27 fill-opacity=%271.00%27%3E0%3C/text%3E%3Ctext x=%27204%27 y=%27333%27 fill-opacity=%270.67%27%3EF%3C/text%3E%3Ctext x=%27204%27 y=%27317%27 fill-opacity=%270.58%27%3E.%3C/text%3E%3Ctext x=%27204%27 y=%27301%27 fill-opacity=%270.50%27%3E5%3C/text%3E%3Ctext x=%27204%27 y=%27285%27 fill-opacity=%270.42%27%3E8%3C/text%3E%3Ctext x=%27204%27 y=%27269%27 fill-opacity=%270.33%27%3E9%3C/text%3E%3Ctext x=%27204%27 y=%27253%27 fill-opacity=%270.25%27%3E0%3C/text%3E%3Ctext x=%27204%27 y=%27237%27 fill-opacity=%270.17%27%3E4%3C/text%3E%3Ctext x=%27204%27 y=%27221%27 fill-opacity=%270.08%27%3ED%3C/text%3E%3Ctext x=%27224%27 y=%27189%27 fill-opacity=%271.00%27%3E.%3C/text%3E%3Ctext x=%27224%27 y=%27173%27 fill-opacity=%270.70%27%3EA%3C/text%3E%3Ctext x=%27224%27 y=%27157%27 fill-opacity=%270.65%27%3E4%3C/text%3E%3Ctext x=%27224%27 y=%27141%27 fill-opacity=%270.60%27%3E%26lt%3B%3C/text%3E%3Ctext x=%27224%27 y=%27125%27 fill-opacity=%270.55%27%3EZ%3C/text%3E%3Ctext x=%27224%27 y=%27109%27 fill-opacity=%270.50%27%3E=%3C/text%3E%3Ctext x=%27224%27 y=%2793%27 fill-opacity=%270.45%27%3E%2A%3C/text%3E%3Ctext x=%27224%27 y=%2777%27 fill-opacity=%270.40%27%3E%2B%3C/text%3E%3Ctext x=%27224%27 y=%2761%27 fill-opacity=%270.35%27%3E%26gt%3B%3C/text%3E%3Ctext x=%27224%27 y=%2745%27 fill-opacity=%270.30%27%3E1%3C/text%3E%3Ctext x=%27224%27 y=%2729%27 fill-opacity=%270.25%27%3EE%3C/text%3E%3Ctext x=%27224%27 y=%2713%27 fill-opacity=%270.20%27%3E%24%3C/text%3E%3Ctext x=%27224%27 y=%27477%27 fill-opacity=%270.15%27%3E%2B%3C/text%3E%3Ctext x=%27224%27 y=%27461%27 fill-opacity=%270.10%27%3E%23%3C/text%3E%3Ctext x=%27224%27 y=%27445%27 fill-opacity=%270.08%27%3E:%3C/text%3E%3Ctext x=%27224%27 y=%27205%27 fill-opacity=%271.00%27%3EC%3C/text%3E%3Ctext x=%27224%27 y=%27189%27 fill-opacity=%270.69%27%3EC%3C/text%3E%3Ctext x=%27224%27 y=%27173%27 fill-opacity=%270.62%27%3E3%3C/text%3E%3Ctext x=%27224%27 y=%27157%27 fill-opacity=%270.56%27%3EF%3C/text%3E%3Ctext x=%27224%27 y=%27141%27 fill-opacity=%270.50%27%3E%2A%3C/text%3E%3Ctext x=%27224%27 y=%27125%27 fill-opacity=%270.44%27%3EC%3C/text%3E%3Ctext x=%27224%27 y=%27109%27 fill-opacity=%270.38%27%3E1%3C/text%3E%3Ctext x=%27224%27 y=%2793%27 fill-opacity=%270.31%27%3E6%3C/text%3E%3Ctext x=%27224%27 y=%2777%27 fill-opacity=%270.25%27%3E2%3C/text%3E%3Ctext x=%27224%27 y=%2761%27 fill-opacity=%270.19%27%3E6%3C/text%3E%3Ctext x=%27224%27 y=%2745%27 fill-opacity=%270.12%27%3EE%3C/text%3E%3Ctext x=%27224%27 y=%2729%27 fill-opacity=%270.08%27%3E5%3C/text%3E%3C/svg%3E"); --wp-size: 240px 480px; --wp-opacity: .28; }
+
+/* The Matrix's code rain slowly falls, by exactly one tile per loop so it never jumps (the
+   smaller preview in Settings by its smaller tile). Reduced motion keeps it still. */
+[data-wp="rain"] .desktop::before { animation: wp-rain 30s linear infinite; }
+.wp-swatch[data-wp="rain"]::before { animation: wp-rain-small 12s linear infinite; }
+@keyframes wp-rain { to { -webkit-mask-position: 0 480px; mask-position: 0 480px; } }
+@keyframes wp-rain-small { to { -webkit-mask-position: 0 192px; mask-position: 0 192px; } }
+@media (prefers-reduced-motion: reduce) { .desktop::before, .wp-swatch::before, .mini-grid::before { animation: none !important; } }
+
+/* Minimised windows in the top bar */
+.tray { display: flex; min-width: 0; overflow: hidden; }
+.tray-item {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: 1.5px solid var(--surface2);
+  animation: tray-in .2s ease-out;
+}
+@keyframes tray-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (max-width: 640px) { .tray { display: none; } }
+
+/* Ripple where the empty desktop is clicked */
+.ripple {
+  position: absolute;
+  z-index: 1;
+  width: 90px;
+  height: 90px;
+  margin: -45px 0 0 -45px;
+  border: 1.5px solid var(--mauve);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: ripple .55s ease-out forwards;
+}
+@keyframes ripple {
+  from { opacity: .55; transform: scale(.1); }
+  to { opacity: 0; transform: scale(1); }
+}
+
+/* First-visit hint */
+.hint {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 120000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 9px 6px 9px 12px;
+  background: var(--mantle);
+  border: 1px solid var(--surface1);
+  border-left: 2px solid var(--mauve);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .3);
+  color: var(--subtext);
+  font: 12px/1.5 var(--font-ui);
+  animation: hint-in .2s ease-out;
+  transition: opacity .2s, transform .2s;
+}
+@keyframes hint-in { from { opacity: 0; transform: translateY(8px); } }
+.hint.hint-out { opacity: 0; transform: translateY(8px); }
+.hint code { color: var(--green); font: inherit; }
+.hint-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mauve);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.hint-close {
+  flex: none;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--overlay);
+  font: inherit;
+  cursor: pointer;
+}
+@media (hover: hover) { .hint-close:hover { color: var(--red); } }
+@media (max-width: 640px) { .hint-desktop { display: none; } }
+
+/* Screensavers (after 2 minutes idle, unless changed in Settings). Colours come from the
+   current theme, so they're green in matrix. */
+.screensaver {
+  position: fixed;
+  inset: 0;
+  z-index: 195000;
+  overflow: hidden;
+  background: var(--crust);
+  opacity: 0;
+  transition: opacity .4s;
+  cursor: none;
+}
+.screensaver.on { opacity: 1; }
+.saver-float {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  animation: saver-float 14s ease-in-out infinite alternate;
+}
+/* Heart monitor */
+.saver-monitor { display: block; width: 100%; height: 100%; }
+/* Bouncing logo: the same mark as the top bar, big, changing colour at each bounce. */
+.saver-bounce {
+  --logo: var(--mauve);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  will-change: transform;
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--logo) 45%, transparent));
+}
+.saver-bounce .logo-mark {
+  width: 72px;
+  height: 64px;
+  padding-right: 3px;
+  border: 2px solid var(--logo);
+  border-radius: 12px;
+  color: var(--logo);
+  font-size: 44px;
+  transition: color .3s, border-color .3s;
+}
+.saver-bounce .logo-word { color: var(--logo); font-size: 54px; transition: color .3s; }
+
+/* Clock */
+.saver-clock { text-align: center; }
+.saver-time { color: var(--text); font: italic 400 clamp(84px, 16vw, 200px)/1 var(--font-heading); font-variant-numeric: tabular-nums; }
+.saver-date { margin-top: 14px; color: var(--overlay); font: 500 14px/1 var(--font-ui); letter-spacing: .25em; text-indent: .25em; text-transform: uppercase; }
+
+/* Starfield */
+.saver-stars { display: block; width: 100%; height: 100%; }
+
+/* For reduced motion, the screensaver is a still picture. */
+@media (prefers-reduced-motion: reduce) { .saver-float { animation: none; } }
+@keyframes saver-float {
+  from { transform: translateY(calc(-50% - 18vh)); }
+  to { transform: translateY(calc(-50% + 18vh)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}

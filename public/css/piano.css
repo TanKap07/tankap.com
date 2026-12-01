@@ -1,0 +1,80 @@
+/* Piano app and the piano-key launcher */
+
+:root { --key-white: #cdd6f4; --key-black: #11111b; }
+:root[data-theme="matrix"] { --key-white: #0d3318; --key-black: #000000; }
+
+.piano { padding: 16px; background: var(--base); container-type: inline-size; }
+
+.piano-keys {
+  position: relative;
+  display: flex;
+  height: 168px;
+  border: 1px solid var(--surface1);
+  background: var(--key-white);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.piano-keys button {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pk-slot { position: relative; flex: 1; display: flex; }
+/* The lowest octave (C3 to B3) only fits in a wide window. */
+@container (max-width: 760px) { .pk-low { display: none; } }
+.pk-white {
+  position: relative;
+  flex: 1;
+  background: var(--key-white);
+  border-right: 1px solid var(--surface0) !important;
+  transition: background-color .1s;
+}
+.pk-slot:last-child .pk-white { border-right: 0 !important; }
+.pk-black {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: 60%;
+  height: 60%;
+  transform: translateX(50%);
+  background: var(--key-black);
+  transition: background-color .1s, height .08s;
+}
+@media (hover: hover) {
+  .pk-white:hover { background: color-mix(in srgb, var(--mauve) 16%, var(--key-white)); }
+  .pk-black:hover { background: color-mix(in srgb, var(--mauve) 30%, var(--key-black)); }
+}
+.pk-white.on { background: color-mix(in srgb, var(--mauve) 45%, var(--key-white)); }
+.pk-black.on { background: var(--mauve); height: 58%; }
+.piano-keys button:focus-visible { outline: 2px solid var(--mauve); outline-offset: -2px; }
+
+/* Keyboard letters on the keys, only for devices with a real keyboard and mouse. */
+.piano-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  text-align: center;
+  font: 500 10px/1 var(--font-ui);
+  color: var(--overlay);
+  pointer-events: none;
+}
+.pk-black .piano-hint { color: var(--surface2); bottom: 6px; }
+@media (hover: none) { .piano-hint { display: none; } }
+
+@media (max-width: 640px) {
+  .piano { padding: 12px; }
+  .piano-keys { height: 220px; }
+}
+
+/* The repertoire under the keys. Its "Piano" heading is only for the no-JavaScript page. */
+.piano-repertoire { margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--surface0); }
+.piano-repertoire .doc { padding: 12px 4px 0; }
+.piano-repertoire .doc > h2:first-child { display: none; }
+.piano-repertoire .doc > :last-child { margin-bottom: 0; }

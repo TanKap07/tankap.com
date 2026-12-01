@@ -1,0 +1,89 @@
+/* Sticky notes */
+
+/* Notes sit above the desktop icons and stack with the windows (no z-index here, so each
+   note's own z-index, shared with the windows, decides what's in front). */
+.stickies { position: absolute; inset: 0; pointer-events: none; }
+
+.sticky {
+  --note: var(--yellow);
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 140px;
+  min-height: 100px;
+  max-width: 480px;
+  max-height: 480px;
+  overflow: hidden;
+  resize: both;
+  pointer-events: auto;
+  border: 1px solid var(--note);
+  background: color-mix(in srgb, var(--note) 16%, var(--base));
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .22);
+  animation: sticky-in .18s ease-out;
+}
+.sticky.dragging { box-shadow: 0 16px 34px rgba(0, 0, 0, .3); }
+@keyframes sticky-in { from { opacity: 0; transform: scale(.94); } }
+
+.sticky-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 24px;
+  padding: 0 4px 0 6px;
+  background: color-mix(in srgb, var(--note) 30%, var(--base));
+  cursor: grab;
+  touch-action: none;
+}
+.sticky.dragging .sticky-bar { cursor: grabbing; }
+
+.sticky-btn {
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 500 11px/1 var(--font-ui);
+  cursor: pointer;
+  opacity: .7;
+}
+@media (hover: hover) { .sticky-btn:hover { opacity: 1; } }
+/* The colour button is a little dot in the note's colour. */
+.sticky-color::before {
+  content: "";
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--note);
+}
+
+.sticky-text {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 8px 10px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--text);
+  font: 400 14px/1.45 var(--font-body);
+}
+.sticky-text::placeholder { color: color-mix(in srgb, var(--text) 45%, transparent); }
+
+/* The Notes app on phones: the same notes as a list. */
+.notes-app { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+.notes-app .sticky { position: relative; width: auto; height: 170px; max-width: none; resize: none; box-shadow: none; animation: none; }
+.notes-app .sticky-bar { cursor: default; }
+.notes-new {
+  padding: 10px;
+  border: 1px dashed var(--mauve);
+  background: transparent;
+  color: var(--mauve);
+  font: 500 13px/1 var(--font-ui);
+  cursor: pointer;
+}
+.notes-empty { margin: 0; color: var(--overlay); font: 13px/1.4 var(--font-ui); text-align: center; }
+
+@media (max-width: 640px) { .stickies { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sticky { animation: none; } }

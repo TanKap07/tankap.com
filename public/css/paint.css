@@ -1,0 +1,103 @@
+/* Paint app */
+
+.window-paint .win-body { display: flex; flex-direction: column; overflow: hidden; }
+.paint { display: flex; flex-direction: column; flex: 1; min-height: 0; font: 12px/1 var(--font-ui); }
+
+.paint-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--surface0);
+  background: var(--mantle);
+}
+.paint-tools, .paint-sizes, .paint-actions { display: flex; align-items: center; gap: 4px; }
+.paint-actions { margin-left: auto; }
+
+.paint-btn {
+  padding: 5px 8px;
+  border: 1px solid var(--surface1);
+  background: transparent;
+  color: var(--subtext);
+  font: inherit;
+  cursor: pointer;
+}
+@media (hover: hover) { .paint-btn:hover { color: var(--mauve); border-color: var(--mauve); } }
+.paint-btn[aria-pressed="true"] { color: var(--mauve); border-color: var(--mauve); background: color-mix(in srgb, var(--mauve) 12%, transparent); }
+
+.paint-size {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+.paint-size span { display: block; border-radius: 50%; background: var(--subtext); }
+.paint-size[aria-pressed="true"] { border-color: var(--mauve); }
+.paint-size[aria-pressed="true"] span { background: var(--mauve); }
+
+/* All 26 colours of the current theme. */
+.paint-palette {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 3px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--surface0);
+  background: var(--mantle);
+}
+.paint-swatch {
+  height: 18px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  cursor: pointer;
+}
+.paint-swatch[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 1px; }
+.paint-swatch:focus-visible { outline: 2px solid var(--mauve); outline-offset: 1px; }
+
+.paint-stage { position: relative; flex: 1; min-height: 300px; height: min(52vh, 380px); }
+.window-paint.maximized .paint-stage,
+.window-paint.snapped .paint-stage { height: auto; }
+.paint-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+
+@media (max-width: 640px) {
+  .paint-stage { height: auto; min-height: 0; }
+  .paint-actions { margin-left: 0; }
+  .paint-swatch { height: 22px; }
+}
+
+/* Saved drawings */
+.paint-canvas[hidden] { display: none; }
+.paint-gallery {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  align-content: start;
+  gap: 12px;
+  padding: 12px;
+  overflow: auto;
+  background: var(--base);
+}
+.paint-gallery[hidden] { display: none; }
+.paint-card { border: 1px solid var(--surface1); background: var(--mantle); }
+.paint-card.current { border-color: var(--mauve); }
+.paint-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.paint-open canvas { display: block; width: 100%; height: auto; }
+@media (hover: hover) { .paint-card:hover { border-color: var(--mauve); } }
+.paint-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 4px 6px 8px;
+  border-top: 1px solid var(--surface0);
+  color: var(--subtext);
+  font: 11px/1.2 var(--font-ui);
+}
+.paint-del { padding: 2px 4px; border: 0; background: none; color: var(--overlay); font: inherit; cursor: pointer; }
+@media (hover: hover) { .paint-del:hover { color: var(--red); } }
+.paint-empty { grid-column: 1 / -1; margin: 24px 0; color: var(--overlay); font: 13px/1.5 var(--font-ui); text-align: center; }
