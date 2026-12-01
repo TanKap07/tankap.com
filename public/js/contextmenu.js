@@ -152,7 +152,7 @@
     }
 
     // Anything else inside a window or in the top bar: the browser's own menu.
-    if (el.closest(".window, .topbar, .menu, .ctx-menu, .screensaver, .hint")) return null;
+    if (el.closest(".window, .topbar, .menu, .ctx-menu, .screensaver")) return null;
 
     // The empty desktop.
     if (el.closest(".desktop")) {

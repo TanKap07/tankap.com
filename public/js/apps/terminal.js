@@ -63,6 +63,34 @@
     return '<span class="' + cls + '">' + escapeHTML(node.name + (node.type === "dir" ? "/" : "")) + "</span>";
   }
 
+  // What's in a folder. In ~ that's everything on the desktop, in the desktop's order: the apps
+  // (settings, the bin, the terminal, calculator, paint, notes) aren't files, but they're there
+  // too, unless they've been binned or deleted. With `all`, hidden files as well.
+  function desktopApp(name) {
+    var b = TanOS.desktop.querySelector('.icons .icon[data-key="' + CSS.escape(name) + '"]');
+    return b && !b._node && !b.parentNode.hidden ? { type: "app", name: name, app: name, desktop: true } : null;
+  }
+  function listDir(dir, all) {
+    var files = fs.list(dir, all);
+    if (dir !== fs.root || fs.isWiped()) return files;
+    var out = [];
+    TanOS.desktop.querySelectorAll(".icons .icon").forEach(function (b) {
+      if (b.parentNode.hidden) return;
+      if (b._node) { if (files.indexOf(b._node) !== -1) out.push(b._node); }
+      else out.push({ type: "app", name: b.dataset.key, app: b.dataset.key, desktop: true });
+    });
+    files.forEach(function (n) { if (out.indexOf(n) === -1) out.push(n); });   // (hidden files, with -a)
+    return out;
+  }
+  // A path, or (in ~) the name of a desktop app.
+  function lookup(p) {
+    var node = fs.resolve(p, cwd);
+    if (node) return node;
+    var m = String(p).replace(/\/+$/, "").match(/^(?:~\/|\/)?([^\/]+)$/);
+    var inHome = /^(~\/|\/)/.test(p) || cwd === fs.root;
+    return m && inHome ? desktopApp(m[1]) : null;
+  }
+
   var shell = {
     print: print,
     printHTML: printHTML,
@@ -93,11 +121,11 @@
     run: function (args) {
       var all = args.indexOf("-a") !== -1 || args.indexOf("-la") !== -1 || args.indexOf("-al") !== -1;
       var target = args.filter(function (a) { return a.charAt(0) !== "-"; })[0];
-      var node = target ? shell.resolve(target) : cwd;
-      if (!node) return print("ls: " + target + ": No such file or directory", "t-red");
+      var node = target ? lookup(target) : cwd;
+      if (!node || (!node.desktop && fs.inBin(node))) return print("ls: " + (target || ".") + ": No such file or directory", "t-red");
       if (node.type !== "dir") return printHTML(nameHTML(node));
       if (TanOS.perms.isBlocked(fs.pathOf(node))) return print("ls: " + (target || ".") + ": Permission denied", "t-red");
-      var items = fs.list(node, all);
+      var items = listDir(node, all);
       if (!items.length) return all ? null : print("(empty)", "t-dim");
       printHTML(items.map(nameHTML).join("  "));
     }
@@ -140,9 +168,9 @@
     help: "open a file, folder or app in its window",
     run: function (args) {
       if (!args.length) return print("usage: open <file|folder>", "t-dim");
-      var node = shell.resolve(args[0]);
+      var node = lookup(args[0]);
       if (!node) return print("open: " + args[0] + ": No such file or directory", "t-red");
-      var opened = TanOS.openPath(fs.pathOf(node));
+      var opened = node.desktop ? TanOS.apps[node.app].open() : TanOS.openPath(fs.pathOf(node));
       if (!opened) print("open: " + args[0] + ": nothing can open this yet", "t-red");
     }
   });
@@ -360,7 +388,7 @@
       var dir = dirPart ? shell.resolve(dirPart) : cwd;
       if (!dir || dir.type !== "dir") return;
       var showHidden = namePart.charAt(0) === ".";
-      options = fs.list(dir, showHidden)
+      options = listDir(dir, showHidden)
         .filter(function (n) { return n.name.indexOf(namePart) === 0; })
         .map(function (n) { return dirPart + n.name + (n.type === "dir" ? "/" : ""); });
       if (options.length === 1 && options[0].slice(-1) !== "/") options = [options[0] + " "];

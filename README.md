@@ -24,7 +24,7 @@ I play the piano: Rachmaninoff and Scriabin are my favourites.
 - Files and folders can be moved anywhere: drag them between folder windows, onto folder icons, onto the desktop or into the bin (on phones, "move to…" in the press-and-hold menu). A reload puts everything back
 - Wallpapers drawn as subtle CSS patterns: waves (the default), grid, dots, heartbeat, diagonal, or plain
 - The Matrix theme (the terminal's `matrix` command) has its own falling-code wallpaper and "digital rain" screensaver, and the logo becomes "Matrix" with an `[exit]` button next to it (it isn't remembered after a reload); while it's on, Settings only offers those two, and exiting the Matrix brings back your own choices
-- A one-time tip on your first visit, and a screensaver after two minutes idle or when you click the clock (a starfield by default, or a heartbeat monitor, bouncing logo or clock); a click, tap or key press closes it
+- A screensaver after two minutes idle or when you click the clock (a starfield by default, or a heartbeat monitor, bouncing logo or clock); a click, tap or key press closes it
 
 ### Apps
 - **Reader:** shows the `.md` files, with links between them; `about_me.md` opens when you arrive
@@ -127,7 +127,6 @@ with a `‹ back` button, and your phone's back gesture works too.
 | `public/js/contextmenu.js` | Right-click (and press-and-hold) menus for everything |
 | `public/js/dnd.js` | Dragging things between the desktop, folders and the bin |
 | `public/js/boot.js` | Start-up: desktop icons and the first windows |
-| `public/js/hint.js` | First-visit tip |
 | `public/js/screensaver.js` | The screensavers, and starting one when TanOS is left idle or the clock is clicked |
 | `public/audio/piano/` | Piano recordings: 17 notes from the Salamander Grand Piano (CC BY 3.0) |
 | `public/tan.jpg` | Profile photo |
