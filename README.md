@@ -33,10 +33,10 @@ I play the piano: Rachmaninoff and Scriabin are my favourites.
 - **Paint:** draw with the current theme's palette (the 26 Catppuccin Mocha colours, or greens and blacks in Matrix). Entering or leaving the Matrix repaints the whole drawing in the new colours. Brush, eraser, four sizes, undo (even after clearing) and new. **save** keeps the drawing in Paint's own saved drawings (in your browser; nothing is downloaded or uploaded), where you can open or delete it later
 - **Calculator:** follows normal maths order (× and ÷ before + and −), shows the answer as you type, and works with the keyboard while it's focused
 - **Bin:** delete any file, folder or app by dragging it onto the bin (or into its window), or right-clicking it ("move to bin"); `rm <name>` in the terminal skips the bin and deletes it straight away. The bin's window is a little desktop of what's inside: right-click something to restore it or delete it forever, or drag it back out onto the desktop or into a folder (on phones each item has restore and delete forever buttons). Things in the bin can't be opened ("…is in the bin. Restore it first?"). Paint's deleted drawings go there too. Nothing is saved: a reload puts everything back
-- **ransom.exe:** a suspicious file that starts in the bin. Restore it and TanOS still won't open it ("can't be verified") until you run `chmod +x ransom.exe` in the terminal (`cat ransom.exe` hints at it); then its icon trembles until you play it once or reload. The game closes every window and locks everything else (including the `/` menu, the right-click menu, the screensaver and leaving the Matrix): a skull wants 1000 coins in one minute. Coins keep appearing on free spots of the desktop; drag them onto the skull's window, 100 each, or into the bin to clear space, while copies of the skull keep popping up on top. Win and everything unlocks; lose and every file, folder and app stays locked until you refresh. In the Matrix everything glitches and it's far harder despite 90 seconds: many more pop-ups, and fake coins with a skull on them that take 200 away. Beating it puts a skull next to the logo (green once you've beaten the Matrix mode), remembered in your browser. Not on phones
+- **ransom.exe:** a suspicious file that starts in the bin. Restore it and TanOS still won't open it ("can't be verified") until you run `chmod +x ransom.exe` in the terminal (`cat ransom.exe` hints at it); then its icon trembles until you play it once or reload. The game closes every window and locks everything else (including the `/` menu, the right-click menu, the screensaver and leaving the Matrix): a skull wants 1000 coins in one minute. Coins keep appearing on free spots of the desktop; drag them onto the skull's window, 100 each, or into the bin to clear space, while copies of the skull keep popping up all over the screen (never on or under the skull's window, which always stays in view; on smaller screens they shrink to fit). Pop-ups like to land on coins, and coins like to turn up under pop-ups. Win and everything unlocks; lose and every file, folder and app stays locked until you refresh. In the Matrix everything glitches and it's far harder despite 90 seconds: many more pop-ups, and fake coins with a skull on them that take 200 away. Beating it puts a skull next to the logo (green once you've beaten the Matrix mode), remembered in your browser. Not on phones
 - **Sticky notes:** stick notes on the desktop, drag them around, resize them and change their colour; they stack with windows (click one to bring it to the front) and are kept in your browser. On phones the Notes app lists them
 - **Settings:** wallpaper, and which screensaver to use and when it starts
-- **Terminal:** `help`, `ls`, `cd`, `pwd`, `cat`, `open`, `clear`, `whoami`, `echo`, `date`, `rm` (deletes a file, folder or app straight away, without the bin; even settings, the terminal or the bin itself), `chmod` (`chmod -x <name>` stops a file, folder or app opening, marked with a yellow warning sign, until `chmod +x <name>` or a reload), `matrix` (turns TanOS black and green; `[exit]` next to the logo brings back Catppuccin Mocha or Latte, and the sun / moon button is off meanwhile), `calc` (e.g. `calc 12*(3+4)`), `paint`, `note`, `settings` and `neofetch`, with Tab completion and ↑/↓ history
+- **Terminal:** `help`, `ls`, `cd`, `pwd`, `cat`, `open`, `clear`, `whoami`, `echo`, `date`, `rm` (deletes a file, folder or app straight away, without the bin; even settings, the terminal or the bin itself), `chmod` (`chmod -x <name>` stops a file, folder or app opening, marked with a yellow warning sign, until `chmod +x <name>` or a reload), `matrix` (turns TanOS black and green; `[exit]` next to the logo brings back Catppuccin Mocha), `calc` (e.g. `calc 12*(3+4)`), `paint`, `note`, `settings` and `neofetch`, with Tab completion and ↑/↓ history
 - **Piano:** the keyboard at the top and, underneath it, the pieces I play. Two playable octaves, or three when the window is wide; click, tap, glide with the mouse, or use your keyboard. Notes ring while you hold them and stop when you let go. The sound is recordings of a real grand piano (see below), played with the Web Audio API; softer notes are darker, like a real hammer. Until the recordings have loaded, a small synthesised piano fills in
 
 ### The files
@@ -47,9 +47,16 @@ I play the piano: Rachmaninoff and Scriabin are my favourites.
 ├── Tan_Kap_Resume.pdf
 ├── projects/
 │   ├── holorepository.md
-│   └── tankap-com.md
+│   ├── bioreactor.md
+│   ├── tankap-com.md
+│   ├── grade-manager.md
+│   ├── patient-dashboard.md
+│   ├── tetris-ai.md
+│   ├── meallogger.md
+│   └── marker-robot.md
 ├── experience/
-│   └── gantek.md
+│   ├── gantek.md
+│   └── first-robotics.md
 ├── tips.md
 └── piano          (the Piano app: the keyboard, with my repertoire under it)
 ```
@@ -57,6 +64,9 @@ I play the piano: Rachmaninoff and Scriabin are my favourites.
 `tips.md` lists the handy things that are easy to miss. Every file can be linked to directly: `tankap.com/#projects/holorepository` opens that file
 (and `tankap.com/#piano` the Piano), and the address bar follows
 whichever window you're looking at.
+
+### Smaller screens
+On a computer screen smaller than 1280 × 800, all of TanOS shrinks in proportion (down to 65%), like zooming the page out, so you get the same desktop with the same room, just smaller.
 
 ### Phones
 On small screens the desktop becomes a home screen with an app grid. Apps open full screen
@@ -92,8 +102,9 @@ with a `‹ back` button, and your phone's back gesture works too.
 | `public/css/ransom.css` | ransom.exe: the skull, its pop-ups, the coins, the Matrix glitches and the achievement |
 | `public/css/bin.css` | Bin styles |
 | `public/js/tanos.js` | TanOS core: shared state, themes and app registration |
+| `public/js/zoom.js` | Shrinks everything in proportion on screens smaller than 1280 × 800 (down to 65%), and converts mouse positions to match |
 | `public/js/settings.js` | Saved settings: wallpaper and screensaver |
-| `public/js/topbar.js` | Top bar: minimised windows, heartbeat, clock and theme toggle |
+| `public/js/topbar.js` | Top bar: the logo and `/` menu button, minimised windows, heartbeat and clock |
 | `public/js/audio.js` | Plays the piano recordings (with a synth as a fallback) |
 | `public/js/fs.js` | The pretend file system |
 | `public/js/router.js` | Shareable links to files and folders |

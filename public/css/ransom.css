@@ -206,3 +206,17 @@
 @keyframes glow-gold { from { box-shadow: 0 0 0 2px #ffd34d, 0 0 40px 10px rgba(255, 200, 60, .75); } }
 @keyframes glow-green { from { box-shadow: 0 0 0 2px #00ff41, 0 0 44px 12px rgba(0, 255, 65, .8); } }
 @keyframes glow-dark { from { box-shadow: 0 0 0 2px #0b3d17, 0 0 44px 14px rgba(4, 48, 16, .95); } }
+/* The skull's window always stays on top of its pop-ups (even one dragged over it), so it's
+   never blocked; warnings like "Not now." still go above it. */
+.window.window-ransom { z-index: 150000 !important; }
+.tanos-locked .window.window-alert { z-index: 150001 !important; }
+/* A pop-up that had to shrink to fit beside the skull's window on a small screen. */
+.window-ransom-pop-small .ransom-pop .skull { width: 44px; height: 44px; }
+.window-ransom-pop-small .ransom-pop { gap: 4px; padding-top: 10px; padding-bottom: 10px; }
+.window-ransom-pop-small .ransom-pop .ransom-demand { font-size: 11px; }
+/* A short desktop (even after zoom.js has shrunk everything): a more compact skull window, so
+   pop-ups still fit above and below it (ransom.js adds the class). */
+.window-ransom.ransom-compact .ransom { gap: 6px; padding: 12px 16px 12px; }
+.window-ransom.ransom-compact .ransom .skull { width: 78px; height: 78px; }
+.window-ransom.ransom-compact .ransom-time { font-size: 26px; }
+.window-ransom.ransom-compact .ransom-drop { padding-top: 10px; padding-bottom: 10px; }

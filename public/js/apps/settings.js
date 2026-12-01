@@ -1,4 +1,4 @@
-// Settings app: wallpaper and screensaver. (The theme is the sun / moon button in the top bar.) Choices are saved in the visitor's
+// Settings app: wallpaper and screensaver. (TanOS is always dark; the Matrix theme comes from the terminal.) Choices are saved in the visitor's
 // browser (see settings.js) and take effect straight away.
 (function () {
   "use strict";
