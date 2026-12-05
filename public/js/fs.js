@@ -132,7 +132,7 @@
   var resume = child(root, "Tan_Kap_Resume.pdf");
   if (resume) {
     resume.glyph = "pdf";
-    resume.text = "%PDF-1.5\n%\u00e2\u00e3\u00cf\u00d3\n(binary file, 2 pages)\n\n" +
+    resume.text = "%PDF-1.5\n%\u00e2\u00e3\u00cf\u00d3\n(binary file, 1 page)\n\n" +
       "open Tan_Kap_Resume.pdf to read it, or download it from tankap.com/Tan_Kap_Resume.pdf";
   }
   // Order in ~: about_me.md first, then the resume under it, then the folders, then the other files.
