@@ -1,6 +1,6 @@
 // `gravity` in the terminal: every desktop icon and window falls to the bottom of the screen
-// and piles up. Grab anything and throw it around. `gravity` again floats everything back to
-// where it was (so does a reload).
+// (icons pile up; windows each drop to the floor on their own). Grab anything and throw it
+// around. `gravity` again floats everything back to where it was (so does a reload).
 //
 // How: each icon and window becomes a box with a position and a speed. Every frame gravity
 // pulls the boxes down, they bounce off the edges of the desktop and land on each other. The
@@ -84,9 +84,10 @@
     bodies.forEach(draw);
   }
 
-  // Falls until it lands on the floor or on whatever is right under its middle, as long as it
-  // fits there below the top of the screen (otherwise it drops past and overlaps, like a heap).
-  // Sideways it only bounces off the edges of the screen, passing in front of other things.
+  // Falls until it lands. Windows each fall on their own, straight to the floor (nothing gets in
+  // their way, not even each other). Icons pile up on each other: an icon lands on the icon right
+  // under its middle, if it fits there below the top of the screen (otherwise it drops past).
+  // Sideways things only bounce off the edges of the screen, passing in front of everything.
   function fall(b, dt, left, right, top, floor) {
     b.vy += G * dt;
     b.x += b.vx * dt;
@@ -94,8 +95,8 @@
     if (b.x + b.w > right) { b.x = Math.max(left, right - b.w); b.vx = -Math.abs(b.vx) * BOUNCE; }
 
     var bottom = b.y + b.h, mid = b.x + b.w / 2, ground = floor;
-    bodies.forEach(function (o) {
-      if (o === b || mid < o.x || mid > o.x + o.w) return;
+    if (!b.win) bodies.forEach(function (o) {
+      if (o === b || o.win || mid < o.x || mid > o.x + o.w) return;
       if (o.y < bottom - 2) return;               // (not below it)
       if (o.y - b.h < top) return;                // (no room on top of it)
       if (o.y < ground) ground = o.y;
