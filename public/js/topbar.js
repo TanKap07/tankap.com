@@ -40,7 +40,7 @@
   };
 
   // Heartbeat: a calm 1.6 s beat that speeds up while someone types fast in the terminal, and
-  // races while ransom.exe is being fought (TanOS.heartRace: seconds per beat, or null).
+  // races while ransom is being fought (TanOS.heartRace: seconds per beat, or null).
   // The pulse is moved frame by frame (rather than with a CSS animation) so that changing
   // its speed never makes it jump: only how fast it travels changes, never where it is.
   var beat = document.querySelector(".pulse-beat");
@@ -97,7 +97,7 @@
   pulse.addEventListener("animationend", function (e) { if (e.animationName === "pulse-hard") pulse.classList.remove("hard"); });
 
   // The logo: "Matrix" in the Matrix, "TanOS" the rest of the time. In the Matrix an [exit]
-  // button next to it is the way out (not while ransom.exe has things locked).
+  // button next to it is the way out (not while ransom has things locked).
   var logoWord = document.querySelector(".menu-btn .logo-word");
   var exitBtn = document.getElementById("matrix-exit");
   TanOS.exitMatrix = function () {

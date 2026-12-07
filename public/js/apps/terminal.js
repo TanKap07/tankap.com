@@ -55,7 +55,7 @@
     scroll();
     return line;
   }
-  function updatePrompt() { promptEl.innerHTML = promptHTML(); }
+  function updatePrompt() { promptEl.innerHTML = pending ? escapeHTML(pending.q) : promptHTML(); }
 
   // ---------- helpers for commands ----------
   function nameHTML(node) {
@@ -86,9 +86,27 @@
   function lookup(p) {
     var node = fs.resolve(p, cwd);
     if (node) return node;
-    var m = String(p).replace(/\/+$/, "").match(/^(?:~\/|\/)?([^\/]+)$/);
+    var m = String(p).replace(/\/+$/, "").match(/^(?:~\/|\/|\.\/)?([^\/]+)$/);
     var inHome = /^(~\/|\/)/.test(p) || cwd === fs.root;
     return m && inHome ? desktopApp(m[1]) : null;
+  }
+
+  // What permissions belong to (perms.js): the node, or the name of an app that isn't a file.
+  var P = TanOS.perms;
+  function thing(node) { return node.desktop ? P.appThing(node.app) : node; }
+  // "-rw-r--r--": the type, then yours, then (the same, minus w) everyone else's.
+  function modeString(node) {
+    var m = P.mode(thing(node)), o = m.replace("w", "-");
+    return (node.type === "dir" ? "d" : "-") + m + o + o;
+  }
+
+  // A question answered on the next line (like rm's "remove write-protected file?").
+  var pending = null;
+  function ask(question) {
+    return new Promise(function (resolve) {
+      pending = { q: question, resolve: resolve };
+      updatePrompt();
+    });
   }
 
   var shell = {
@@ -98,15 +116,25 @@
     clear: function () { out.innerHTML = ""; },
     get cwd() { return cwd; },
     resolve: function (p) { return fs.resolve(p, cwd); },
+    ask: ask,
     input: input,
     body: body
   };
   TanOS.shell = shell;
 
   // ---------- core commands ----------
+  // The longer help of one command (help chmod, man chmod).
+  function usage(name) {
+    var c = commands[name];
+    if (!c || c.hidden) return print("help: no help for '" + name + "'", "t-red");
+    if (c.usage) c.usage.forEach(function (l) { printHTML(l); });
+    else printHTML('<span class="t-mauve">' + escapeHTML(name) + "</span>  " + escapeHTML(c.help || ""));
+  }
+
   TanOS.addCommand("help", {
-    help: "list commands",
-    run: function () {
+    help: "list commands (help <command> for more)",
+    run: function (args) {
+      if (args[0]) return usage(args[0]);
       var names = Object.keys(commands).filter(function (n) { return !commands[n].hidden; });
       printHTML("TanOS shell. Commands:");
       names.forEach(function (n) {
@@ -116,18 +144,27 @@
     }
   });
 
+  TanOS.addCommand("man", {
+    hidden: true,
+    run: function (args) { if (!args[0]) return print("What manual page do you want?", "t-dim"); usage(args[0]); }
+  });
+
   TanOS.addCommand("ls", {
-    help: "list files",
+    help: "list files (-a: hidden ones too, -l: with permissions)",
     run: function (args) {
-      var all = args.indexOf("-a") !== -1 || args.indexOf("-la") !== -1 || args.indexOf("-al") !== -1;
+      var flags = args.filter(function (a) { return a.charAt(0) === "-"; }).join("");
+      var all = flags.indexOf("a") !== -1, long = flags.indexOf("l") !== -1;
       var target = args.filter(function (a) { return a.charAt(0) !== "-"; })[0];
       var node = target ? lookup(target) : cwd;
       if (!node || (!node.desktop && fs.inBin(node))) return print("ls: " + (target || ".") + ": No such file or directory", "t-red");
-      if (node.type !== "dir") return printHTML(nameHTML(node));
-      if (TanOS.perms.isBlocked(fs.pathOf(node))) return print("ls: " + (target || ".") + ": Permission denied", "t-red");
+      if (P.closedDir(thing(node))) return print("ls: cannot access '" + (target || ".") + "': Permission denied", "t-red");
+      var row = function (n) { return long ? '<span class="t-dim">' + modeString(n) + "  tan  </span>" + nameHTML(n) : nameHTML(n); };
+      if (node.type !== "dir") return printHTML(row(node));
+      if (!P.has(node, "r")) return print("ls: cannot open directory '" + (target || ".") + "': Permission denied", "t-red");
       var items = listDir(node, all);
-      if (!items.length) return all ? null : print("(empty)", "t-dim");
-      printHTML(items.map(nameHTML).join("  "));
+      if (!items.length) return all || long ? null : print("(empty)", "t-dim");
+      if (long) items.forEach(function (n) { printHTML(row(n)); });
+      else printHTML(items.map(nameHTML).join("  "));
     }
   });
 
@@ -138,7 +175,7 @@
       var node = shell.resolve(target);
       if (!node) return print("cd: " + target + ": No such file or directory", "t-red");
       if (node.type !== "dir") return print("cd: " + target + ": Not a directory", "t-red");
-      if (TanOS.perms.isBlocked(fs.pathOf(node))) return print("cd: " + target + ": Permission denied", "t-red");
+      if (P.closedDir(node) || !P.has(node, "x")) return print("cd: " + target + ": Permission denied", "t-red");
       cwd = node;
     }
   });
@@ -153,10 +190,11 @@
     run: function (args) {
       if (!args.length) return print("usage: cat <file>", "t-dim");
       args.forEach(function (a) {
-        var node = shell.resolve(a);
+        var node = lookup(a);
         if (!node) return print("cat: " + a + ": No such file or directory", "t-red");
+        if (P.closedDir(thing(node))) return print("cat: " + a + ": Permission denied", "t-red");
         if (node.type === "dir") return print("cat: " + a + ": Is a directory", "t-red");
-        if (TanOS.perms.isBlocked(fs.pathOf(node))) return print("cat: " + a + ": Permission denied", "t-red");
+        if (!P.has(thing(node), "r")) return print("cat: " + a + ": Permission denied", "t-red");
         if (node.cat) return print(node.cat(), "t-dim");
         if (node.type === "app") return print("cat: " + a + ": binary file (try: open " + a + ")", "t-red");
         print(fs.read(node), "t-file");
@@ -170,6 +208,7 @@
       if (!args.length) return print("usage: open <file|folder>", "t-dim");
       var node = lookup(args[0]);
       if (!node) return print("open: " + args[0] + ": No such file or directory", "t-red");
+      if (!P.canOpen(thing(node))) return print("open: " + args[0] + ": Permission denied", "t-red");
       var opened = node.desktop ? TanOS.apps[node.app].open() : TanOS.openPath(fs.pathOf(node));
       if (!opened) print("open: " + args[0] + ": nothing can open this yet", "t-red");
     }
@@ -214,13 +253,24 @@
       if (!names.length) { s.print("usage: rm <name>", "t-dim"); return; }
       // A plain rm deletes things for good, without the bin (bin.js); rm -rf is something else
       // entirely. (A reload brings everything back.)
+      // Deleting needs the folder's w; a thing without its own w is "write-protected", so rm asks
+      // first (rm -f doesn't).
       if (!/-\w*r\w*f|-\w*f\w*r/.test(line)) {
-        names.forEach(function (a) {
+        var force = /(^|\s)-\w*f/.test(line);
+        for (var i = 0; i < names.length; i++) {
+          var a = names[i];
           var node = shell.resolve(a), key = node ? fs.pathOf(node) : a.replace(/^(\.\/|~\/)/, "");
-          if (node === fs.root) return s.print("rm: refusing to remove '~' (try one thing at a time)", "t-red");
+          if (node === fs.root) { s.print("rm: refusing to remove '~' (try one thing at a time)", "t-red"); continue; }
+          var t = node || (key === "bin" || desktopApp(key) ? P.appThing(key) : null);
+          if (!t) { s.print("rm: cannot remove '" + a + "': No such file or directory", "t-red"); continue; }
+          if (!P.canChange(node ? node.parent : fs.root)) { s.print("rm: cannot remove '" + a + "': Permission denied", "t-red"); continue; }
+          if (!force && !P.has(t, "w")) {
+            var answer = await ask("rm: remove write-protected " + (node && node.type === "dir" ? "directory" : "regular file") + " '" + a + "'? ");
+            if (!/^\s*y(es)?\s*$/i.test(answer)) continue;
+          }
           if (TanOS.bin && TanOS.bin.destroy(key)) s.print("removed " + (node ? node.name : key), "t-dim");
           else s.print("rm: cannot remove '" + a + "': No such file or directory", "t-red");
-        });
+        }
         return;
       }
       if (fs.isWiped()) { s.print("rm: there's nothing left to remove", "t-dim"); return; }
@@ -251,40 +301,75 @@
   });
 
   // ---------- chmod ----------
-  // chmod -x <thing> stops a file, folder or app opening; chmod +x <thing> allows it again.
-  // Nothing is saved, so a reload allows everything again (see perms.js). Some files have their
-  // own rules (ransom.exe, in apps/ransom.js).
+  // Changes what can be read (r), written (w) or run (x): see perms.js for what each one means.
+  // Like the real chmod: +, - or = with letters (u, g, o and a are accepted; TanOS only has
+  // you), or a number like 644. It says what changed, like chmod -v. A reload resets everything.
+  function rwx(d) { return (d & 4 ? "r" : "-") + (d & 2 ? "w" : "-") + (d & 1 ? "x" : "-"); }
+  function digit(m) { return (m[0] === "r" ? 4 : 0) + (m[1] === "w" ? 2 : 0) + (m[2] === "x" ? 1 : 0); }
+  // "rw-" -> "0644 (rw-r--r--)"
+  function fullMode(m) { var o = m.replace("w", "-"); return "0" + digit(m) + digit(o) + digit(o) + " (" + m + o + o + ")"; }
+  // A function from the old mode to the new one, or null if the mode makes no sense.
+  function parseMode(spec) {
+    if (/^[0-7]{1,4}$/.test(spec)) {
+      var n = ("000" + spec).slice(-3);
+      return function () { return rwx(+n[0]); };
+    }
+    var m = /^[ugoa]*([+\-=])([rwx]*)$/.exec(spec);
+    if (!m || (!m[2] && m[1] !== "=")) return null;
+    return function (old) {
+      return ["r", "w", "x"].map(function (bit, i) {
+        var on = m[1] === "=" ? m[2].indexOf(bit) !== -1 :
+          m[2].indexOf(bit) !== -1 ? m[1] === "+" : old[i] === bit;
+        return on ? bit : "-";
+      }).join("");
+    };
+  }
+  function row(a, b, c, d) { return escapeHTML(a.padEnd(8) + b.padEnd(10) + c.padEnd(12) + d); }
   TanOS.addCommand("chmod", {
-    help: "chmod +x <name> lets a file, folder or app open; chmod -x <name> stops it",
+    help: "change who can read, write or run something (help chmod)",
+    usage: [
+      '<span class="t-mauve">chmod</span> +r -r +w -w +x -x &lt;name&gt;',
+      '<span class="t-dim">' + row("", "r read", "w write", "x execute") + "</span>",
+      row("file", "cat, open", "edit", "./name"),
+      row("folder", "ls, open", "add, delete", "cd into it"),
+      row("app", "cat", "edit", "open, ./name"),
+      '<span class="t-dim">+ adds, - takes away, = sets. Letters combine: chmod -rw notes</span>',
+      '<span class="t-dim">Numbers: 4 r + 2 w + 1 x, so 6 is rw- and 7 is rwx</span>',
+      '<span class="t-dim">Without w, rm asks first. ls -l shows them; a reload resets them.</span>'
+    ],
     run: async function (args) {
-      var mode = args[0], target = args[1];
-      if (!mode || !target) return print("usage: chmod +x <name>   or   chmod -x <name>", "t-dim");
-      if (mode !== "+x" && mode !== "-x") return print("chmod: invalid mode: '" + mode + "' (try +x or -x)", "t-red");
-      var node = shell.resolve(target), key, name;
-      if (node) { key = fs.pathOf(node); name = node === fs.root ? "~" : node.name; }
-      else {
-        // Apps that aren't files (terminal, settings, calculator, paint, notes).
-        var app = target.replace(/^(\.\/|~\/)/, "");
-        if (!TanOS.apps[app] || !document.querySelector('.icon[data-target="' + CSS.escape(app) + '"]')) {
-          return print("chmod: cannot access '" + target + "': No such file or directory", "t-red");
-        }
-        key = name = app;
-      }
-      var hook = TanOS.perms.hooks[key];
-      if (hook) return hook[mode === "+x" ? "plus" : "minus"](print);
-      if (mode === "-x") {
-        if (TanOS.perms.isBlocked(key)) return print(name + " already can't be opened.", "t-dim");
-        TanOS.perms.block(key);
-        print(name + " can no longer be opened.", "t-dim");
-        print("(chmod +x " + name + " allows it again, and so does reloading the page.)", "t-dim");
-      } else {
-        if (!TanOS.perms.isBlocked(key)) return print(name + " can already be opened.", "t-dim");
-        TanOS.perms.allow(key);
-        if (TanOS.perms.isBlocked(key)) print(name + " is inside a folder that still can't be opened.", "t-dim");
-        else print(name + " can be opened again.", "t-green");
+      var spec = args[0], names = args.slice(1);
+      if (!spec || !names.length) return usage("chmod");
+      var change = parseMode(spec);
+      if (!change) { print("chmod: invalid mode: '" + spec + "'", "t-red"); return print("try: help chmod", "t-dim"); }
+      for (var i = 0; i < names.length; i++) {
+        var a = names[i], node = lookup(a);
+        if (!node || (!node.desktop && fs.inBin(node))) { print("chmod: cannot access '" + a + "': No such file or directory", "t-red"); continue; }
+        var t = thing(node);
+        if (P.closedDir(t)) { print("chmod: cannot access '" + a + "': Permission denied", "t-red"); continue; }
+        var before = P.mode(t), after = change(before);
+        // Some files react to being allowed to run (ransom scans itself first).
+        if (t.chmodX && before[2] !== "x" && after[2] === "x") await t.chmodX(print);
+        P.setMode(t, after);
+        if (t.onchmod) t.onchmod(after);
+        print(after === before ? "mode of '" + a + "' retained as " + fullMode(after)
+                               : "mode of '" + a + "' changed from " + fullMode(before) + " to " + fullMode(after), "t-dim");
       }
     }
   });
+
+  // ---------- ./name ----------
+  // Runs a file, like a real shell: it needs x (and every folder on the way x). Apps open;
+  // documents aren't programs.
+  function execute(p) {
+    var node = lookup(p);
+    if (!node || (!node.desktop && fs.inBin(node))) return print("tsh: no such file or directory: " + p, "t-red");
+    var t = thing(node);
+    if (node.type === "dir" || P.closedDir(t) || !P.has(t, "x")) return print("tsh: permission denied: " + p, "t-red");
+    if (node.type !== "app") return print("tsh: exec format error: " + p, "t-red");
+    if (node.desktop) TanOS.apps[node.app].open();
+    else TanOS.openPath(fs.pathOf(node));
+  }
 
   // ---------- matrix ----------
   // Turns TanOS black and green. [exit] next to the logo in the top bar brings back whichever
@@ -350,6 +435,7 @@
     if (!trimmed) return;
     var parts = trimmed.split(/\s+/);
     var name = parts[0];
+    if (name.indexOf("/") !== -1) { execute(name); updatePrompt(); return; }
     var cmd = commands[name] || commands[name.toLowerCase()];
     if (!cmd) {
       print("tsh: command not found: " + name, "t-red");
@@ -378,7 +464,7 @@
     var word = parts[parts.length - 1];
     var options;
 
-    if (parts.length === 1) {
+    if (parts.length === 1 && word.indexOf("/") === -1) {
       options = Object.keys(commands).filter(function (n) { return !commands[n].hidden && n.indexOf(word) === 0; });
       if (options.length === 1) options = [options[0] + " "];
     } else {
@@ -414,7 +500,17 @@
   input.addEventListener("keydown", function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;   // leave browser shortcuts alone
     if (TanOS.onTerminalKey) TanOS.onTerminalKey(e);
-    if (e.key === "Enter") {
+    if (pending && (e.key === "Enter" || e.key === "Escape")) {
+      // Answering a question (Esc means no).
+      e.preventDefault();
+      e.stopPropagation();
+      var q = pending, answer = e.key === "Enter" ? input.value : "";
+      pending = null;
+      input.value = "";
+      print(q.q + answer, "term-echo");
+      updatePrompt();
+      q.resolve(answer);
+    } else if (e.key === "Enter") {
       var line = input.value;
       input.value = "";
       if (line.trim()) { history.push(line); }

@@ -4,8 +4,8 @@
 // it or delete it forever, or drag it back out onto the desktop or into a folder to restore it.
 // (On phones each item has restore and delete forever buttons instead.)
 // Things in the bin can't be opened until they're restored. Nothing is saved: a reload puts
-// everything back, with ransom.exe in the bin, where it starts.
-// Paint's deleted drawings and ransom.exe's dropped coins land here too.
+// everything back, with ransom in the bin, where it starts.
+// Paint's deleted drawings and ransom's dropped coins land here too.
 (function () {
   "use strict";
 
@@ -48,6 +48,8 @@
     var quiet = opts.quiet;
     var t = target(what, opts.rm);
     if (!t) return false;
+    // Taking something out of a folder (apps live in ~) needs that folder's w (perms.js).
+    if (TanOS.perms && !TanOS.perms.checkChange(t.node ? t.node.parent : fs.root)) return false;
     if (!quiet) closeWindowsOf(t);
     if (t.node) {
       t.node.binned = true;
@@ -101,12 +103,15 @@
   function restore(it, where) {
     if (!canRestore(it) || items.indexOf(it) === -1) return false;
     where = where || {};
+    // Where it goes back to: that folder has to allow changes (perms.js).
+    var home = it.node && it.node.parent;
+    var dest = it.node ? where.dir || (where.x != null || !home || fs.inBin(home) ? fs.root : home)   // (its folder may be in the bin too)
+                       : it.app ? fs.root : null;
+    if (dest && TanOS.perms && !TanOS.perms.checkChange(dest)) return false;
     items.splice(items.indexOf(it), 1);
     if (it.node) {
       it.node.binned = false;
-      var home = it.node.parent;
-      if (where.dir) fs.move(it.node, where.dir);
-      else if (where.x != null || !home || fs.inBin(home)) fs.move(it.node, fs.root);   // (its folder may be in the bin too)
+      if (dest !== home) fs.move(it.node, dest, true);
       if (where.x != null && it.node.parent === fs.root) TanOS.desktopGrid.placeAt("n" + it.node.uid, where.x, where.y);
       fs.changed();
     } else if (it.app) {
@@ -240,7 +245,7 @@
     restoreAll: restoreAll,
     canRestore: canRestore,
     open: refuse,
-    // Remove things added with a tag (like ransom.exe's coins when its game ends).
+    // Remove things added with a tag (like ransom's coins when its game ends).
     clearTag: function (tag) { items.filter(function (it) { return it.tag === tag; }).forEach(forget); },
     // If this path or app is in the bin, say so (and offer to restore it): returns true.
     refusesPath: function (path) {

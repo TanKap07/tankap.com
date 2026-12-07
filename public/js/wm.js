@@ -84,7 +84,7 @@
   function close(win, fromHistory) {
     var i = windows.indexOf(win);
     if (i === -1) return;
-    if (win.noClose) return;          // some windows (like ransom.exe's) can't be closed
+    if (win.noClose) return;          // some windows (like ransom's) can't be closed
     windows.splice(i, 1);
     if (win.pushed && !fromHistory) {
       ignorePop = true;
@@ -325,7 +325,7 @@
   // options: { id, title, body (a DOM node), width, path (file shown, for links),
   //            opener (element to refocus on close, and to grow out of), onclose }
   TanOS.openWindow = function (options) {
-    // While ransom.exe has things locked, nothing opens (except warnings and its own windows).
+    // While ransom has things locked, nothing opens (except warnings and its own windows).
     // TanOS.locked says why: { heading, text }.
     if (TanOS.locked && !options.system) {
       TanOS.alert({ id: "locked", title: TanOS.locked.title || "locked", heading: TanOS.locked.heading || "Your files are locked.",
@@ -401,7 +401,7 @@
     el.querySelector(".win-min").addEventListener("click", function () { minimize(win); });
     el.querySelector(".win-close").addEventListener("click", function () { close(win); });
     el.querySelector(".win-back").addEventListener("click", function () { close(win); });
-    // Fixed windows (like ransom.exe's) stay exactly where they are: no dragging, resizing,
+    // Fixed windows (like ransom's) stay exactly where they are: no dragging, resizing,
     // snapping or maximising.
     if (options.fixed) {
       win.fixed = true;

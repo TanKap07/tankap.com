@@ -8,15 +8,15 @@
 
     // Apps call TanOS.register("name", { ... }) from their own file.
     register: function (name, app) {
-      // While ransom.exe has locked things (during its game, or for good after losing it),
+      // While ransom has locked things (during its game, or for good after losing it),
       // opening an app only shows the "locked" warning (wm.js). An app can say it still works
-      // while locked (app.whileLocked), like ransom.exe during its own game.
+      // while locked (app.whileLocked), like ransom during its own game.
       var open = app.open;
       app.open = function () {
         if (TanOS.locked && !(app.whileLocked && app.whileLocked())) { TanOS.openWindow({ id: "locked" }); return null; }
         // In the bin? That comes first (bin.js offers to restore it).
         if (TanOS.bin && TanOS.bin.refusesApp(name)) return null;
-        // Taken away with chmod -x in the terminal (perms.js)?
+        // Not allowed to run (chmod -x in the terminal, see perms.js)?
         if (TanOS.perms && !TanOS.perms.checkApp(name)) return null;
         return open.apply(app, arguments);
       };

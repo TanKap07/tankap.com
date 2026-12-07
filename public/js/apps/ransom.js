@@ -1,9 +1,9 @@
-// ransom.exe: a suspicious file on the desktop, and a game.
+// ransom: a suspicious file on the desktop, and a game.
 //
 // At first TanOS refuses to open it ("can't be verified"). In the terminal,
-//   chmod +x ransom.exe
+//   chmod +x ransom
 // allows it to run, and its icon starts trembling (glitching too, in the Matrix). That lasts
-// for one game, or until the page is reloaded. `cat ransom.exe` hints at the command.
+// for one game, or until the page is reloaded. `cat ransom` hints at the command.
 //
 // The game: every window closes, everything else is locked, and a skull demands 1000 coins
 // within one minute (90 seconds in the Matrix). Coins appear on free spots of the desktop; drag each one onto the skull's
@@ -27,12 +27,17 @@
   var phone = window.matchMedia("(max-width: 640px)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  // Allowed to run? Only until it's played or the page is reloaded.
-  var allowed = false;
-  function trusted() { return allowed; }
-  function setTrusted(on) {
-    allowed = on;
+  // Allowed to run? That's its x permission (perms.js): off at first, on after chmod +x, and
+  // off again after one game (or a reload).
+  var file = null;
+  function trusted() { return TanOS.perms.has(file, "x"); }
+  function showTrusted(on) {
     document.querySelectorAll(".icon-ransom").forEach(function (b) { b.classList.toggle("trusted", on); });
+  }
+  function setTrusted(on) {
+    var m = TanOS.perms.mode(file);
+    TanOS.perms.setMode(file, m.slice(0, 2) + (on ? "x" : "-"));
+    showTrusted(on);
   }
 
   // The skull (drawn once in icons.js): the main window, every pop-up and the fake coins.
@@ -40,58 +45,54 @@
   var COIN_SKULL = TanOS.skull("skull-coin");
 
   // ---------- the file ----------
+  // A Linux program: no extension, and it starts without x, so it can't run until
+  // `chmod +x ransom`.
   var root = TanOS.fs.root;
-  TanOS.fs.attach(root, {
-    type: "app", name: "ransom.exe", app: "ransom", glyph: "ransom", hidden: false,
-    // What `cat ransom.exe` shows: mostly noise, with a hint in it.
+  file = TanOS.fs.attach(root, {
+    type: "app", name: "ransom", app: "ransom", glyph: "ransom", hidden: false,
+    mode0: "rw-",
+    ownMark: true,               // (its icon has its own warning sign, see icons.js)
+    // What `cat ransom` shows: mostly noise, with a hint in it.
     cat: function () {
-      return "MZ··▓▒░ PE \u00b7\u00b7 .text .rdata ░▒▓ ¤¤ 0x4d5a9000 ▒▓\n" +
-        "▓▒ this program cannot be run in TanOS mode ▒▓░··░\n" +
+      return "\u007fELF··▓▒░ x86-64 \u00b7\u00b7 .text .rodata ░▒▓ ¤¤ 0x7f454c46 ▒▓\n" +
+        "▓▒ this program is not allowed to run ▒▓░··░\n" +
         "░▒▓ status: untrusted ▓▒ owner: ??? ▒░ ¤ 0xDEADBEEF\n" +
-        "▒▓ to let it run anyway: chmod +x ransom.exe ▓▒░·";
-    }
-  });
-
-  // ---------- opening it ----------
-  function open() {
-    if (game) { TanOS.focusWindow(game.main); return game.main; }
-    if (!trusted()) {
+        "▒▓ to let it run anyway: chmod +x ransom ▓▒░·";
+    },
+    // Opened without x: TanOS can't vouch for it.
+    denyOpen: function () {
       return TanOS.alert({
-        title: "ransom.exe",
-        heading: "“ransom.exe” can’t be opened.",
+        title: "ransom",
+        heading: "“ransom” can’t be opened.",
         text: "TanOS couldn’t verify this file. It may be damaged or contain something unexpected.",
         note: "If you trust where it came from, change its permissions to let it run."
       });
-    }
-    if (phone.matches) {
-      return TanOS.alert({ title: "ransom.exe", heading: "ransom.exe needs a bigger screen.", text: "Try it on a computer." });
-    }
-    return start();
-  }
-
-  // (While its own game is running, everything else is locked, but ransom.exe still answers.)
-  TanOS.register("ransom", { title: "ransom.exe", open: open, whileLocked: function () { return !!game; } });
-
-  // ---------- the terminal side ----------
-  // `chmod +x ransom.exe` / `chmod -x ransom.exe` (the chmod command itself is in terminal.js).
-  TanOS.perms.hooks["~/ransom.exe"] = {
-    plus: async function (print) {
-      if (trusted()) return print("ransom.exe is already allowed to run.", "t-dim");
+    },
+    // chmod +x: a scan first.
+    chmodX: async function (print) {
       var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-      print("scanning ransom.exe\u2026", "t-dim");
+      print("scanning ransom\u2026", "t-dim");
       await wait(700);
       print("signature: unknown publisher", "t-dim");
       await wait(500);
       print("\u26a0 TanOS can\u2019t vouch for this file. You\u2019re on your own.", "t-red");
       await wait(500);
-      setTrusted(true);
-      print("ransom.exe can now be opened.", "t-green");
     },
-    minus: function (print) {
-      setTrusted(false);
-      print("ransom.exe is no longer allowed to run.", "t-dim");
+    onchmod: function (m) { showTrusted(m[2] === "x"); }
+  });
+
+  // ---------- opening it ----------
+  function open() {
+    if (game) { TanOS.focusWindow(game.main); return game.main; }
+    if (!trusted()) return file.denyOpen();
+    if (phone.matches) {
+      return TanOS.alert({ title: "ransom", heading: "ransom needs a bigger screen.", text: "Try it on a computer." });
     }
-  };
+    return start();
+  }
+
+  // (While its own game is running, everything else is locked, but ransom still answers.)
+  TanOS.register("ransom", { title: "ransom", open: open, whileLocked: function () { return !!game; } });
 
   // ---------- the game ----------
   var game = null;
@@ -110,7 +111,7 @@
     var mode = hard ? HARD : NORMAL;
     setTrusted(false);                 // one game per chmod
     TanOS.closeAllExcept();            // every window closes first
-    lockAll({ title: "ransom", heading: "Not now.", text: "ransom.exe has locked your files until it gets its 1000 coins." });
+    lockAll({ title: "ransom", heading: "Not now.", text: "ransom has locked your files until it gets its 1000 coins." });
     var body = document.createElement("div");
     body.className = "ransom";
     body.innerHTML =
@@ -120,7 +121,7 @@
       '<p class="ransom-paid" aria-live="polite">paid 0 / 1000</p>' +
       '<p class="ransom-time"></p>' +
       '<div class="ransom-drop">drag coins here to pay</div>';
-    var main = TanOS.openWindow({ id: "ransom", title: "ransom.exe", body: body, width: 340, noClose: true, system: true, fixed: true });
+    var main = TanOS.openWindow({ id: "ransom", title: "ransom", body: body, width: 340, noClose: true, system: true, fixed: true });
     if (!main) { lockAll(null); return null; }
     main.el.classList.add("window-ransom");
     if (hard) body.classList.add("ransom-hard");
@@ -219,7 +220,7 @@
   }
 
   // ---------- pop-ups (the annoyances) ----------
-  var TITLES = ["YOU OWE ME", "pay up", "ransom.exe", "tick tock", "1000 COINS", "where's my money", "don't ignore me"];
+  var TITLES = ["YOU OWE ME", "pay up", "ransom", "tick tock", "1000 COINS", "where's my money", "don't ignore me"];
   function popUp() {
     if (!game) return;
     var body = document.createElement("div");
@@ -360,7 +361,7 @@
     coin.className = "coin" + (fake ? " coin-fake" : "");
     coin._value = fake ? FAKE : COIN;
     coin.setAttribute("role", "img");
-    coin.setAttribute("aria-label", fake ? "A fake coin with a skull on it." : "A coin worth 100. Drag it onto ransom.exe.");
+    coin.setAttribute("aria-label", fake ? "A fake coin with a skull on it." : "A coin worth 100. Drag it onto ransom.");
     coin.innerHTML = '<span class="coin-face">' + (fake ? COIN_SKULL : "C") + "</span>";
     place(coin, cell);
     TanOS.desktop.appendChild(coin);

@@ -62,8 +62,8 @@
     if (TanOS.bin && TanOS.bin.refusesPath(path)) return null;
     var node = TanOS.fs.resolve(path);
     if (!node) return null;
-    // Taken away with chmod -x (perms.js)? A blocked folder blocks everything inside it.
-    if (TanOS.perms && !TanOS.perms.checkPath(TanOS.fs.pathOf(node))) return null;
+    // Allowed (perms.js)? A file needs r, a folder r and x, and every folder on the way x.
+    if (TanOS.perms && !TanOS.perms.checkOpen(node)) return null;
     if (node.type === "file") return open(path, opener);
     var handler = TanOS.openers && TanOS.openers[node.type];
     return handler ? handler(node, opener) : null;

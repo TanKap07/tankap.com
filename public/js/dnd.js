@@ -33,7 +33,7 @@
       if (t.type === "bin") return TanOS.bin.add({ node: p.node });
       if (t.type === "dir") return t.node !== p.node && t.node !== p.node.parent && fs.canMove(p.node, t.node) && fs.move(p.node, t.node);
       if (t.type === "desktop" && p.node.parent !== fs.root) {
-        fs.move(p.node, fs.root);
+        if (!fs.move(p.node, fs.root)) return false;
         TanOS.desktopGrid.placeAt("n" + p.node.uid, x, y);
         return true;
       }

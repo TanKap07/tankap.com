@@ -51,7 +51,7 @@
 .glyph-calculator .g-body, .icon-calculator .g-body { fill: color-mix(in srgb, var(--blue) 12%, var(--mantle)); stroke: var(--blue); }
 .glyph-calculator .g-fold, .icon-calculator .g-fold { stroke: var(--blue); }
 .glyph-calculator .g-keys, .icon-calculator .g-keys { fill: var(--blue); opacity: .75; }
-/* The ransom.exe skull (TanOS.skull in icons.js): neon lines on a near-black skull, with
+/* The ransom skull (TanOS.skull in icons.js): neon lines on a near-black skull, with
    glowing white eyes. Each place can set its own colours. */
 .skull {
   --sk-ink: var(--red);
@@ -64,7 +64,7 @@
 .k-tooth { fill: none; stroke: var(--sk-ink); stroke-width: .6; stroke-linejoin: round; }
 .k-hole { fill: var(--sk-fill); stroke: var(--sk-ink); stroke-width: 1; stroke-linejoin: round; }
 .k-eye { fill: var(--sk-eye); stroke: var(--sk-ink); stroke-width: .6; filter: drop-shadow(0 0 1.5px var(--sk-ink)) drop-shadow(0 0 3px var(--sk-ink)); }
-/* ransom.exe's file icon */
+/* ransom's file icon */
 .glyph-ransom .g-body, .icon-ransom .g-body { fill: color-mix(in srgb, var(--red) 10%, var(--mantle)); stroke: var(--red); }
 .glyph-ransom .g-fold, .icon-ransom .g-fold { stroke: var(--red); }
 .g-warn { fill: var(--yellow); stroke: var(--crust); stroke-width: 1.5; stroke-linejoin: round; }
@@ -87,9 +87,9 @@
   88% { clip-path: none; filter: drop-shadow(2px 0 0 var(--surface2)); }
 }
 @media (prefers-reduced-motion: reduce) { .icon-ransom.trusted svg { animation: none !important; } }
-/* Locked by ransom.exe: every icon greyed out with a padlock. */
+/* Locked by ransom: every icon greyed out with a padlock. */
 .tanos-locked .icon { position: relative; filter: grayscale(1); opacity: .45; }
-/* Taken away with chmod -x: the same yellow warning triangle as ransom.exe, in the icon's top
+/* Taken away with chmod -x: the same yellow warning triangle as ransom, in the icon's top
    left corner, until chmod +x (or a reload). */
 .icon.noexec { position: relative; }
 .icon.noexec::after {

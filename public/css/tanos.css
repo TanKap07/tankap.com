@@ -248,7 +248,7 @@ body {
 
 .matrix-exit { margin-left: -2px; color: var(--mauve); }
 .matrix-exit[hidden] { display: none; }
-/* While ransom.exe has things locked, the way out of the Matrix is dimmed and does nothing. */
+/* While ransom has things locked, the way out of the Matrix is dimmed and does nothing. */
 .tanos-locked .matrix-exit { opacity: .4; cursor: not-allowed; pointer-events: none; }
 
 @media (max-width: 480px) {

@@ -35,7 +35,7 @@
   appIcon("calculator");
   appIcon("paint");
   appIcon("notes");
-  // ransom.exe looks suspicious until it's allowed to run (see apps/ransom.js), and it starts
+  // ransom looks suspicious until it's allowed to run (see apps/ransom.js), and it starts
   // in the bin, so nobody stumbles on it by accident.
   if (ransom) iconFor(ransom);
   // From now on the file and folder icons follow whatever is in ~ (set up before anything goes

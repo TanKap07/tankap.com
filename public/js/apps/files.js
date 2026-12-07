@@ -23,7 +23,7 @@
     bar.querySelector(".mini-path").textContent = path;
     var up = bar.querySelector(".mini-up");
     up.disabled = !dir.parent;
-    up.addEventListener("click", function () { if (dir.parent) go(win, dir.parent); });
+    up.addEventListener("click", function () { if (dir.parent && TanOS.perms.checkOpen(dir.parent)) go(win, dir.parent); });
     var items = fs.list(dir);
     bar.querySelector(".mini-count").textContent = items.length + (items.length === 1 ? " item" : " items");
     body.appendChild(bar);
@@ -45,7 +45,7 @@
       b.setAttribute("aria-label", "Open " + nodeLabel(node));
       b.addEventListener("click", function () {
         if (b._dragged) return;
-        if (node.type === "dir") go(win, node);
+        if (node.type === "dir") { if (TanOS.perms.checkOpen(node)) go(win, node); }
         else TanOS.openPath(fs.pathOf(node), b);
       });
       if (TanOS.dnd) TanOS.dnd.makeDraggable(b, { node: node });
@@ -94,7 +94,7 @@
     });
   });
 
-  TanOS.register("files", { title: "Files", open: function (opener) { return open(fs.root, opener); } });
+  TanOS.register("files", { title: "Files", open: function (opener) { return TanOS.perms.checkOpen(fs.root) ? open(fs.root, opener) : null; } });
   TanOS.folderWindows = function () { return windows.slice(); };
 
   // Folders open like this.

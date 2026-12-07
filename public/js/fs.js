@@ -161,10 +161,12 @@
     return true;
   }
 
-  // Move a node into a folder (nothing is saved: a reload puts everything back).
-  function move(node, dir) {
+  // Move a node into a folder (nothing is saved: a reload puts everything back). Both folders
+  // have to allow changes (perms.js), unless the caller already checked (`checked`).
+  function move(node, dir, checked) {
     if (!canMove(node, dir)) return false;
     if (node.parent === dir) return true;
+    if (!checked && TanOS.perms && !TanOS.perms.checkChange(node.parent, dir)) return false;
     var from = node.parent.children;
     from.splice(from.indexOf(node), 1);
     node.name = freeName(dir, node.name, node);
@@ -174,8 +176,9 @@
     return true;
   }
 
-  // A new, empty folder.
+  // A new, empty folder (or null if that folder can't change, see perms.js).
   function mkdir(dir, name) {
+    if (TanOS.perms && !TanOS.perms.checkChange(dir)) return null;
     var d = makeDir(freeName(dir, name || "untitled folder"), dir);
     d.uid = ++uids;
     dir.children.push(d);

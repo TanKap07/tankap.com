@@ -66,7 +66,7 @@
 
   // What to offer for this element, or null for the browser's own menu.
   function contextFor(el) {
-    if (TanOS.locked) return [];                       // nothing while ransom.exe has things locked
+    if (TanOS.locked) return [];                       // nothing while ransom has things locked
 
     // An icon in the bin's window.
     var mi = el.closest(".mini-icon");
@@ -160,7 +160,7 @@
       return [
         { label: "new folder", run: function () {
           var d = fs.mkdir(fs.root);
-          TanOS.desktopGrid.placeAt("n" + d.uid, lastPoint.x, lastPoint.y);
+          if (d) TanOS.desktopGrid.placeAt("n" + d.uid, lastPoint.x, lastPoint.y);
         } },
         { label: "new sticky note", run: function () { TanOS.apps.notes.open(); } },
         { label: "open terminal", run: function () { TanOS.apps.terminal.open(); } },

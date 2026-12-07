@@ -1,4 +1,4 @@
-/* ransom.exe: the skull's window, its pop-ups, and the coins */
+/* ransom: the skull's window, its pop-ups, and the coins */
 
 .window-ransom { border-color: var(--red); box-shadow: 0 0 0 1px var(--red), 0 18px 50px rgba(0, 0, 0, .45); }
 .window-ransom .titlebar, .window-ransom-pop .titlebar { color: var(--red); }
@@ -111,7 +111,7 @@
   80% { translate: 2px 1px; clip-path: inset(45% 0 0 0); opacity: .7; }
   83% { translate: 0 0; clip-path: none; opacity: 1; }
 }
-/* ransom.exe's icon glitches in the Matrix even before it's allowed to run. */
+/* ransom's icon glitches in the Matrix even before it's allowed to run. */
 :root[data-theme="matrix"] .icon-ransom svg { animation: ransom-glitch 1.6s steps(1) infinite; }
 
 /* ---------- colourful text ---------- */

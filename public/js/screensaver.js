@@ -290,7 +290,7 @@
   var lastX = null, lastY = null;
 
   function show(kind) {
-    if (showing || TanOS.locked) return;   // not while ransom.exe has things locked
+    if (showing || TanOS.locked) return;   // not while ransom has things locked
     // (In the Matrix theme, the Matrix's own screensaver is used.)
     var saver = SAVERS[kind] || SAVERS[TanOS.settings.current("saver")] || SAVERS.stars;
     showing = true;
