@@ -38,16 +38,17 @@
     return null;
   }
   function add(el) {
-    var r = el.getBoundingClientRect();
+    // Where the element's container is on the screen, so x/y can become a transform. (Measured
+    // from the container, not the element, which may still carry an animation's offset.)
+    var p = el.offsetParent || TanOS.desktop, pr = p.getBoundingClientRect();
+    var ox = pr.left + p.clientLeft, oy = pr.top + p.clientTop;
     var b = {
       el: el,
-      // Where the element's offsetParent is on the screen, so x/y can become a transform.
-      ox: r.left - el.offsetLeft, oy: r.top - el.offsetTop,
-      x: r.left, y: r.top, w: el.offsetWidth, h: el.offsetHeight,
+      ox: ox, oy: oy,
+      x: ox + el.offsetLeft, y: oy + el.offsetTop, w: el.offsetWidth, h: el.offsetHeight,
       vx: (Math.random() - 0.5) * 120, vy: 0, rest: false,
       win: el.classList.contains("window")
     };
-    b.mass = b.w * b.h;
     bodies.push(b);
     return b;
   }
@@ -58,8 +59,10 @@
   // ---------- one step of the world ----------
   function step(now) {
     frame = requestAnimationFrame(step);
-    var dt = Math.min(0.033, (now - last) / 1000 || 0);
+    // Real time, in small steps, so things fall at the same speed however slow the frames are.
+    var elapsed = Math.min(0.25, (now - last) / 1000 || 0);
     last = now;
+    var steps = Math.max(1, Math.ceil(elapsed / 0.016)), dt = elapsed / steps;
 
     // New windows join in; closed, minimised or maximised ones leave.
     candidates().forEach(function (el) { if (!bodyFor(el) && usable(el)) add(el); });
@@ -72,78 +75,42 @@
     var d = TanOS.desktop.getBoundingClientRect();
     var left = d.left, right = d.right, top = d.top, floor = d.bottom;
 
-    bodies.forEach(function (b) {
-      b.w = b.el.offsetWidth; b.h = b.el.offsetHeight;
-      if (b === held) return;
-      b.vy += G * dt;
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      b.rest = false;
-    });
-
-    // Bump into each other: push apart along the shallower overlap. Something that's resting
-    // (on the floor or on something resting) doesn't get pushed down; what's held doesn't move.
-    for (var pass = 0; pass < 4; pass++) {
-      bodies.forEach(function (b) { if (b !== held) edges(b, left, right, top, floor); });
-      bodies.sort(function (a, b) { return (b.y + b.h) - (a.y + a.h); });   // lowest first
-      for (var i = 0; i < bodies.length; i++) {
-        for (var j = i + 1; j < bodies.length; j++) collide(bodies[i], bodies[j]);
-      }
+    // Lowest first, so whatever something lands on has already moved this frame.
+    bodies.forEach(function (b) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; });
+    bodies.sort(function (a, b) { return (b.y + b.h) - (a.y + a.h); });
+    for (var i = 0; i < steps; i++) {
+      bodies.forEach(function (b) { if (b !== held) fall(b, dt, left, right, top, floor); });
     }
-
-    bodies.forEach(function (b) {
-      // A pile taller than the screen overlaps instead of pushing things off the top.
-      if (b.y < top) { b.y = top; if (b.vy < 0) b.vy = 0; }
-      if (b !== held && b.rest) b.vx *= Math.exp(-FRICTION * dt);
-      if (Math.abs(b.vx) < 2) b.vx = 0;
-      draw(b);
-    });
+    bodies.forEach(draw);
   }
 
-  function edges(b, left, right, top, floor) {
+  // Falls until it lands on the floor or on whatever is right under its middle, as long as it
+  // fits there below the top of the screen (otherwise it drops past and overlaps, like a heap).
+  // Sideways it only bounces off the edges of the screen, passing in front of other things.
+  function fall(b, dt, left, right, top, floor) {
+    b.vy += G * dt;
+    b.x += b.vx * dt;
     if (b.x < left) { b.x = left; b.vx = Math.abs(b.vx) * BOUNCE; }
     if (b.x + b.w > right) { b.x = Math.max(left, right - b.w); b.vx = -Math.abs(b.vx) * BOUNCE; }
-    if (b.y < top) { b.y = top; b.vy = Math.abs(b.vy) * BOUNCE; }
-    if (b.y + b.h >= floor) {
-      b.y = floor - b.h;
-      b.vy = b.vy > 200 ? -b.vy * BOUNCE : 0;
-      b.rest = true;
-    }
-  }
 
-  // (a is the lower one.)
-  function collide(a, b) {
-    var ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
-    var oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-    if (ox <= 0 || oy <= 0) return;
-    if (oy <= ox) {
-      // One on top of the other.
-      var up = a.y < b.y ? a : b, down = up === a ? b : a;
-      var downFixed = down === held || down.rest, upFixed = up === held;
-      if (upFixed && downFixed) return;
-      if (downFixed) { up.y -= oy; land(up, down); }
-      else if (upFixed) { down.y += oy; if (down.vy < 0) down.vy = 0; }
-      else {
-        var share = down.mass / (up.mass + down.mass);
-        up.y -= oy * share; down.y += oy * (1 - share);
-        var v = (up.vy * up.mass + down.vy * down.mass) / (up.mass + down.mass);
-        up.vy = down.vy = v;
-      }
+    var bottom = b.y + b.h, mid = b.x + b.w / 2, ground = floor;
+    bodies.forEach(function (o) {
+      if (o === b || mid < o.x || mid > o.x + o.w) return;
+      if (o.y < bottom - 2) return;               // (not below it)
+      if (o.y - b.h < top) return;                // (no room on top of it)
+      if (o.y < ground) ground = o.y;
+    });
+
+    if (b.vy >= 0 && bottom + b.vy * dt >= ground) {
+      b.y = ground - b.h;
+      b.vy = b.vy > 320 ? -b.vy * BOUNCE : 0;
     } else {
-      // Side by side.
-      var l = a.x < b.x ? a : b, r = l === a ? b : a;
-      if (l === held) { r.x += ox; r.vx = Math.max(r.vx, 0); return; }
-      if (r === held) { l.x -= ox; l.vx = Math.min(l.vx, 0); return; }
-      var s = r.mass / (l.mass + r.mass);
-      l.x -= ox * s; r.x += ox * (1 - s);
-      var avg = (l.vx + r.vx) / 2;
-      l.vx = Math.min(l.vx, avg) * BOUNCE; r.vx = Math.max(r.vx, avg) * BOUNCE;
+      b.y += b.vy * dt;
     }
-  }
-  function land(b, on) {
-    var rel = b.vy - (on === held ? 0 : on.vy);
-    b.vy = rel > 250 ? on.vy - rel * BOUNCE : (on === held ? 0 : on.vy);
-    b.rest = true;
+    if (b.y < top) { b.y = top; if (b.vy < 0) b.vy = 0; }
+    b.rest = b.vy === 0 && b.y + b.h >= ground - 0.5;
+    if (b.rest) b.vx *= Math.exp(-FRICTION * dt);
+    if (Math.abs(b.vx) < 2) b.vx = 0;
   }
 
   // ---------- grabbing and throwing ----------

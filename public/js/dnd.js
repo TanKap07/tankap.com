@@ -123,6 +123,8 @@
     makeDraggable: makeDraggable,
     dropFromDesktop: dropFromDesktop,
     hoverFromDesktop: hoverFromDesktop,
+    targetAt: targetAt,
+    light: light,
     perform: perform
   };
 })();

@@ -51,10 +51,12 @@
     ], { duration: 230, easing: "cubic-bezier(.2,.8,.25,1)" });
   }
 
+  // (It starts from any transform the window already has, like gravity's, so it doesn't jump.)
   function shrink(el, r) {
+    var base = el.style.transform;
     return el.animate([
-      { transformOrigin: "0 0", transform: "none", opacity: 1 },
-      { transformOrigin: "0 0", transform: squeeze(el, r), opacity: 0 }
+      { transformOrigin: "0 0", transform: base || "none", opacity: 1 },
+      { transformOrigin: "0 0", transform: (base ? base + " " : "") + squeeze(el, r), opacity: 0 }
     ], { duration: 190, easing: "cubic-bezier(.5,0,.75,.4)", fill: "forwards" });
   }
 

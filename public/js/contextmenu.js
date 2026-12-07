@@ -88,6 +88,14 @@
                 { label: "restore everything", run: function () { TanOS.bin.restoreAll(); } },
                 null, { label: "empty bin", danger: true, run: function () { TanOS.bin.empty(); } }];
       }
+      // One of several selected icons (select.js): for all of them at once.
+      var group = TanOS.selection && icon.parentNode.classList.contains("selected") ? TanOS.selection.items() : [];
+      if (group.length > 1 && !TanOS.bin.isGone()) {
+        var movable = group.filter(function (it) { var b = it.querySelector(".icon"); return !b.dataset.fixed && !b.classList.contains("icon-bin"); });
+        return [{ label: "move " + movable.length + " items to bin", danger: true, run: function () {
+          movable.forEach(function (it) { var b = it.querySelector(".icon"); TanOS.bin.add(b._node ? { node: b._node } : { app: b.dataset.key }); });
+        } }, { label: "deselect", run: function () { TanOS.selection.clear(); } }];
+      }
       if (icon._node) return nodeEntries(icon._node, function () { icon.click(); });
       if (icon.dataset.fixed || TanOS.bin.isGone()) return [{ label: "open", run: function () { icon.click(); } }];   // settings, terminal
       return [{ label: "open", run: function () { icon.click(); } },
@@ -242,6 +250,8 @@
     open(x, y, list);
     return true;
   }
+
+  TanOS.openContextMenu = openFor;
 
   // Right-click (or the menu key).
   document.addEventListener("contextmenu", function (e) {

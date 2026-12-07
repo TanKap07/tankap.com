@@ -96,19 +96,13 @@
   });
   pulse.addEventListener("animationend", function (e) { if (e.animationName === "pulse-hard") pulse.classList.remove("hard"); });
 
-  // The logo: "Matrix" in the Matrix, "TanOS" the rest of the time. In the Matrix an [exit]
-  // button next to it is the way out (not while ransom has things locked).
+  // The logo: "Matrix" in the Matrix, "TanOS" the rest of the time. (`matrix` in the terminal
+  // goes in and, typed again, out.)
   var logoWord = document.querySelector(".menu-btn .logo-word");
-  var exitBtn = document.getElementById("matrix-exit");
-  TanOS.exitMatrix = function () {
-    if (TanOS.getTheme() === "matrix" && !TanOS.locked) TanOS.setTheme("dark");
-  };
   function syncLogo() {
     var matrix = TanOS.getTheme() === "matrix";
     if (logoWord) logoWord.textContent = matrix ? "Matrix" : "TanOS";
-    if (exitBtn) exitBtn.hidden = !matrix;
   }
-  if (exitBtn) exitBtn.addEventListener("click", TanOS.exitMatrix);
   TanOS.onThemeChange = syncLogo;
   syncLogo();
 })();

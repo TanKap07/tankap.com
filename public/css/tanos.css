@@ -246,11 +246,6 @@ body {
 .clock-btn { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 @media (hover: hover) { .clock-btn:hover .clock { color: var(--mauve); } }
 
-.matrix-exit { margin-left: -2px; color: var(--mauve); }
-.matrix-exit[hidden] { display: none; }
-/* While ransom has things locked, the way out of the Matrix is dimmed and does nothing. */
-.tanos-locked .matrix-exit { opacity: .4; cursor: not-allowed; pointer-events: none; }
-
 @media (max-width: 480px) {
   .topbar { gap: 8px; }
   .topbar-right { gap: 10px; }

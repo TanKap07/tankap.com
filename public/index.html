@@ -49,7 +49,6 @@
   <header class="topbar" id="topbar">
     <div class="topbar-left">
       <button type="button" class="bar-btn menu-btn" id="menu-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="TanOS menu: open anything" title="Open anything (/)"><span class="logo-word" aria-hidden="true">TanOS</span></button>
-      <button type="button" class="bar-btn matrix-exit" id="matrix-exit" hidden title="Exit the Matrix">[exit]</button>
       <span class="tray" id="tray" role="group" aria-label="Minimised windows"></span>
     </div>
     <div class="topbar-title" id="topbar-title" aria-live="polite">desktop</div>
@@ -304,11 +303,12 @@
       <li><strong>Open anything by name:</strong> press <code>/</code> (or click the <em>TanOS</em> logo in the top left), type part of a name, then use ↑ ↓ and Enter.</li>
       <li><strong>Tidy your desktop:</strong> drag icons anywhere; they snap to a grid (a reload puts them back).</li>
       <li><strong>Right-click almost anything</strong> (or press and hold on a phone): the desktop, icons, folders, the bin, title bars, notes, Paint and the terminal each have their own menu.</li>
+      <li><strong>Select several at once:</strong> hold the right (or left) mouse button on an empty part of the desktop and drag a box over icons. Drag any of them and the rest come along, onto another spot, into a folder or into the bin; right-click one to bin them all.</li>
       <li><strong>Move things around:</strong> drag files and folders between folder windows, onto folder icons, onto the desktop or into the bin. On a phone, use "move to…" in the press-and-hold menu.</li>
       <li><strong>Move windows:</strong> drag a window by its title bar, and drag any edge or corner to resize it. Double-click the title bar or press <code>[□]</code> to maximise it; <code>[x]</code> or <code>Esc</code> closes it.</li>
       <li><strong>Snap windows:</strong> drag a window against the left or right edge of the screen to fill that half, or against the top to maximise it. Drag it away again to bring back its old size.</li>
       <li><strong>Minimise:</strong> <code>[_]</code> tucks a window into the top bar; click its name there to bring it back.</li>
-      <li><strong>The Matrix:</strong> type <code>matrix</code> in the terminal for a black-and-green theme with its own falling-code wallpaper and screensaver. Press <code>[exit]</code> next to the Matrix logo in the top left (or reload the page) to go back.</li>
+      <li><strong>The Matrix:</strong> type <code>matrix</code> in the terminal for a black-and-green theme with its own falling-code wallpaper and screensaver. Type <code>matrix</code> again (or reload the page) to go back.</li>
       <li><strong>Settings:</strong> open <code>settings</code> on the desktop to pick a wallpaper and a screensaver.</li>
       <li><strong>Share a file:</strong> the address bar always points at the window you're looking at, so you can copy it and send it to someone.</li>
       <li><strong>Terminal:</strong> type <code>help</code> to see the commands. Tab completes names, and ↑ ↓ go back through what you typed.</li>
@@ -355,6 +355,7 @@
   <script src="/js/minis.js"></script>
   <script src="/js/menu.js"></script>
   <script src="/js/contextmenu.js"></script>
+  <script src="/js/select.js"></script>
   <script src="/js/boot.js"></script>
 </body>
 </html>

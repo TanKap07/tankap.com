@@ -372,21 +372,26 @@
   }
 
   // ---------- matrix ----------
-  // Turns TanOS black and green. [exit] next to the logo in the top bar brings back whichever
-  // Catppuccin theme you had before (tanos.js remembers it).
+  // Turns TanOS black and green; typed again, it brings Catppuccin Mocha back (so does a reload).
+  var entering = false;
   TanOS.addCommand("matrix", {
-    help: "turn TanOS black and green, like a 90s hacker film",
+    help: "turn TanOS black and green (matrix again to leave)",
     run: async function () {
+      if (entering) return;
       if (TanOS.getTheme() === "matrix") {
-        print("You're already in the Matrix.", "t-dim");
+        TanOS.setTheme("dark");
+        print("You took the blue pill. Back to normal.", "t-dim");
         return;
       }
+      entering = true;
       var lines = ["Wake up, Neo…", "The Matrix has you…", "Follow the white rabbit.", "Knock, knock, Neo."];
       for (var i = 0; i < lines.length; i++) {
         print(lines[i], "t-green");
         await sleep(700);
       }
+      entering = false;
       TanOS.setTheme("matrix");
+      print("Type matrix again to leave.", "t-dim");
     }
   });
 

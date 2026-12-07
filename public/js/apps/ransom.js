@@ -494,8 +494,8 @@
       badge = document.createElement("button");
       badge.type = "button";
       badge.className = "ach";
-      var exit = document.getElementById("matrix-exit");
-      exit.parentNode.insertBefore(badge, exit.nextSibling);
+      var logo = document.getElementById("menu-btn");
+      logo.parentNode.insertBefore(badge, logo.nextSibling);
     }
     var matrix = level === "matrix";
     badge.classList.toggle("ach-matrix", matrix);

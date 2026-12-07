@@ -224,10 +224,12 @@
   window.addEventListener("resize", scheduleLayout);
   phone.addEventListener && phone.addEventListener("change", scheduleLayout);
 
-  // The free cell closest to a point (desktop coordinates).
+  // The free cell closest to a point (desktop coordinates). `except`: an icon (or a list of
+  // them) whose cells count as free.
   function nearestFree(x, y, except) {
     var g = size(), taken = {};
-    Array.prototype.forEach.call(grid.children, function (it) { if (it !== except && it._cell) taken[it._cell] = true; });
+    var skip = function (it) { return Array.isArray(except) ? except.indexOf(it) !== -1 : it === except; };
+    Array.prototype.forEach.call(grid.children, function (it) { if (!skip(it) && it._cell) taken[it._cell] = true; });
     var best = null, bestD = Infinity;
     for (var c = 0; c < g.cols; c++) for (var r = 0; r < g.rows; r++) {
       if (taken[[c, r]]) continue;
@@ -242,6 +244,10 @@
     btn.addEventListener("pointerdown", function (e) {
       if (phone.matches || e.button > 0 || e.pointerType === "touch" || btn.dataset.fixed) return;
       start = { x: e.clientX, y: e.clientY, left: item.offsetLeft, top: item.offsetTop, moving: false };
+      // Other selected icons come along (select.js); settings and the terminal stay put.
+      start.group = (TanOS.selection ? TanOS.selection.others(item) : []).filter(function (it) {
+        return !it.querySelector(".icon").dataset.fixed;
+      }).map(function (it) { return { it: it, left: it.offsetLeft, top: it.offsetTop }; });
       // Follow the pointer anywhere on the page until it's let go, even if it moves fast.
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", end);
@@ -255,9 +261,14 @@
         if (Math.abs(dx) + Math.abs(dy) < 6) return;
         start.moving = true;
         item.classList.add("moving");
+        start.group.forEach(function (g) { g.it.classList.add("moving"); });
       }
       item.style.left = start.left + dx + "px";
       item.style.top = start.top + dy + "px";
+      start.group.forEach(function (g) {
+        g.it.style.left = g.left + dx + "px";
+        g.it.style.top = g.top + dy + "px";
+      });
       if (TanOS.dnd) TanOS.dnd.hoverFromDesktop(btn, e.clientX, e.clientY);
     }
     function end() {
@@ -271,6 +282,7 @@
       dragged = true;                     // swallow the click that follows
       setTimeout(function () { dragged = false; }, 0);
       item.classList.remove("moving");
+      if (s.group.length) return dropGroup(item, s);
       // Dropped on a folder, a folder's window or the bin: it goes there (dnd.js).
       if (TanOS.dnd && TanOS.dnd.dropFromDesktop(btn, s.lx, s.ly)) {
         if (item.isConnected && item._cell) put(item, item._cell[0], item._cell[1]);
@@ -280,6 +292,32 @@
       put(item, cell[0], cell[1]);
       places[keyOf(item)] = cell;
     }
+  }
+
+  // Several selected icons let go together: all into a folder or the bin, or each into the free
+  // cell nearest where it was dropped.
+  function dropGroup(item, s) {
+    var all = [item].concat(s.group.map(function (g) { return g.it; }));
+    all.forEach(function (it) { it.classList.remove("moving"); it.style.pointerEvents = "none"; });
+    var t = TanOS.dnd ? TanOS.dnd.targetAt(s.lx, s.ly) : { type: "desktop" };
+    all.forEach(function (it) { it.style.pointerEvents = ""; });
+    if (t.type === "dir" || t.type === "bin") {
+      all.forEach(function (it) {
+        var b = it.querySelector(".icon");
+        TanOS.dnd.perform(b._node ? { node: b._node } : { app: b.dataset.key }, t, s.lx, s.ly);
+        if (it.isConnected && !it.hidden && it._cell) put(it, it._cell[0], it._cell[1]);   // (it stayed)
+      });
+      if (TanOS.dnd.light) TanOS.dnd.light(null);
+      return;
+    }
+    var free = all.slice();
+    all.forEach(function (it) {
+      var cell = nearestFree(it.offsetLeft + CELL_W / 2, it.offsetTop + CELL_H / 2, free) || it._cell;
+      put(it, cell[0], cell[1]);
+      places[keyOf(it)] = cell;
+      free.splice(free.indexOf(it), 1);
+    });
+    if (TanOS.dnd && TanOS.dnd.light) TanOS.dnd.light(null);
   }
 
   // For things that use the desktop grid too: coins, and things dropped onto the desktop.

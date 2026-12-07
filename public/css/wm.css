@@ -31,6 +31,10 @@
 @media (hover: hover) {
   .icon:hover { background: color-mix(in srgb, var(--surface0) 55%, transparent); }
 }
+/* Selected with a box (select.js), and the box itself. */
+.icons > div.selected .icon { border-color: color-mix(in srgb, var(--mauve) 70%, transparent); background: color-mix(in srgb, var(--mauve) 16%, transparent); }
+.select-box { position: absolute; z-index: 4; border: 1px solid var(--mauve); background: color-mix(in srgb, var(--mauve) 12%, transparent); border-radius: 2px; pointer-events: none; }
+.select-box[hidden] { display: none; }
 .icon:focus-visible { outline: none; border-color: var(--mauve); background: color-mix(in srgb, var(--mauve) 12%, transparent); }
 .icon:active { background: color-mix(in srgb, var(--mauve) 18%, transparent); }
 .icon svg { width: 36px; height: 36px; }
