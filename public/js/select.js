@@ -45,7 +45,6 @@
 
   TanOS.desktop.addEventListener("pointerdown", function (e) {
     if (phone.matches || e.pointerType === "touch" || TanOS.locked) return;
-    if (TanOS.gravity && TanOS.gravity.isOn()) return;
     if (!emptyDesktop(e.target)) {
       // Pressing an icon that isn't selected lets go of the selection.
       var item = e.target.closest(".icons > div");
