@@ -314,3 +314,14 @@
 .glyph-pdf .g-fold, .icon-pdf .g-fold { stroke: var(--red); }
 .g-pdf { fill: var(--red); }
 .g-pdf-text { fill: var(--crust); font: 700 5.6px/1 var(--font-ui); letter-spacing: .02em; }
+
+/* Gravity (gravity.js): things are moved by their transform, so nothing else may animate,
+   resize or scroll them meanwhile. The one being held goes in front of the other icons. */
+.gravity .window { transition: border-color .12s, opacity .12s; }
+.gravity .window .rz { display: none; }
+.gravity .sticky { resize: none; }
+.gravity .icons > div, .gravity .titlebar, .gravity .sticky-bar { touch-action: none; }
+.gravity .icons > div .icon { cursor: grab; }
+.gravity .icons > div.held { z-index: 5; }
+@media (max-width: 640px) { .gravity .icons > div.held { position: relative; } }
+.gravity-holding, .gravity-holding * { cursor: grabbing !important; }

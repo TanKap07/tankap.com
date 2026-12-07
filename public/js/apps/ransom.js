@@ -110,6 +110,7 @@
     var hard = TanOS.getTheme() === "matrix";
     var mode = hard ? HARD : NORMAL;
     setTrusted(false);                 // one game per chmod
+    if (TanOS.gravity) TanOS.gravity.off(true);   // everything snaps back into place first
     TanOS.closeAllExcept();            // every window closes first
     lockAll({ title: "ransom", heading: "Not now.", text: "ransom has locked your files until it gets its 1000 coins." });
     var body = document.createElement("div");

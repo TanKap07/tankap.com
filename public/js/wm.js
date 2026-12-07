@@ -52,6 +52,14 @@
   }
 
   function shrink(el, r) {
+    // Thrown about by gravity (gravity.js): it fades out where it is instead.
+    var thrown = el.style.transform;
+    if (thrown) {
+      return el.animate([
+        { transformOrigin: "50% 50%", transform: thrown, opacity: 1 },
+        { transformOrigin: "50% 50%", transform: thrown + " scale(.92)", opacity: 0 }
+      ], { duration: 170, easing: "ease-in", fill: "forwards" });
+    }
     return el.animate([
       { transformOrigin: "0 0", transform: "none", opacity: 1 },
       { transformOrigin: "0 0", transform: squeeze(el, r), opacity: 0 }
@@ -216,6 +224,7 @@
     bar.addEventListener("pointerdown", function (e) {
       if (e.button !== 0 || e.target.closest("button")) return;
       if (phone.matches) return;
+      if (TanOS.gravity && TanOS.gravity.owns(win.el)) return;   // (gravity.js is holding it)
       e.preventDefault();
       var el = win.el;
       var downX = e.clientX, downY = e.clientY;
@@ -263,7 +272,8 @@
     });
     // Double-clicking the title bar maximises / restores, like most desktops.
     bar.addEventListener("dblclick", function (e) {
-      if (!e.target.closest("button") && !phone.matches) toggleMax(win);
+      if (e.target.closest("button") || phone.matches) return;
+      if (!(TanOS.gravity && TanOS.gravity.owns(win.el))) toggleMax(win);
     });
   }
 
