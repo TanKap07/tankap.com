@@ -130,6 +130,10 @@
 .g-dab { fill: var(--peach); }
 .glyph-notes .g-body, .icon-notes .g-body { fill: color-mix(in srgb, var(--yellow) 16%, var(--mantle)); stroke: var(--yellow); }
 .glyph-notes .g-fold, .icon-notes .g-fold { stroke: var(--yellow); }
+.glyph-physics .g-body, .icon-physics .g-body { fill: color-mix(in srgb, var(--peach) 16%, var(--mantle)); stroke: var(--peach); }
+.glyph-physics .g-fold, .icon-physics .g-fold { stroke: var(--peach); stroke-linecap: round; }
+.g-trail { fill: none; stroke: var(--peach); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1.6 2.4; }
+.g-ball { fill: var(--peach); }
 .glyph-files .g-body, .icon-files .g-body { fill: color-mix(in srgb, var(--blue) 16%, var(--mantle)); stroke: var(--blue); }
 .glyph-files .g-fold, .icon-files .g-fold { stroke: var(--blue); }
 .icon-label {
@@ -315,13 +319,3 @@
 .g-pdf { fill: var(--red); }
 .g-pdf-text { fill: var(--crust); font: 700 5.6px/1 var(--font-ui); letter-spacing: .02em; }
 
-/* Gravity (gravity.js): things are moved by their transform, so nothing else may animate,
-   resize or scroll them meanwhile. The one being held goes in front of the other icons. */
-.gravity .window { transition: border-color .12s, opacity .12s; }
-.gravity .window .rz { display: none; }
-.gravity .sticky { resize: none; }
-.gravity .icons > div, .gravity .titlebar, .gravity .sticky-bar { touch-action: none; }
-.gravity .icons > div .icon { cursor: grab; }
-.gravity .icons > div.held { z-index: 5; }
-@media (max-width: 640px) { .gravity .icons > div.held { position: relative; } }
-.gravity-holding, .gravity-holding * { cursor: grabbing !important; }

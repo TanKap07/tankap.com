@@ -110,7 +110,11 @@
     var hard = TanOS.getTheme() === "matrix";
     var mode = hard ? HARD : NORMAL;
     setTrusted(false);                 // one game per chmod
-    if (TanOS.gravity) TanOS.gravity.off(true);   // everything snaps back into place first
+    // Everything from the physics app stops at once and snaps back into place first: the world,
+    // slow motion, snow, and any weather (lightning won't bin anything more).
+    if (TanOS.weather) TanOS.weather.off(true);
+    if (TanOS.physics) TanOS.physics.off(true);
+    if (TanOS.snow) TanOS.snow.off(true);
     TanOS.closeAllExcept();            // every window closes first
     lockAll({ title: "ransom", heading: "Not now.", text: "ransom has locked your files until it gets its 1000 coins." });
     var body = document.createElement("div");

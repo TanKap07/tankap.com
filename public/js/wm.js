@@ -52,7 +52,7 @@
   }
 
   function shrink(el, r) {
-    // Thrown about by gravity (gravity.js): it fades out where it is instead.
+    // Thrown about by the physics app (physics.js): it fades out where it is instead.
     var thrown = el.style.transform;
     if (thrown) {
       return el.animate([
@@ -224,7 +224,7 @@
     bar.addEventListener("pointerdown", function (e) {
       if (e.button !== 0 || e.target.closest("button")) return;
       if (phone.matches) return;
-      if (TanOS.gravity && TanOS.gravity.owns(win.el)) return;   // (gravity.js is holding it)
+      if (TanOS.physics && TanOS.physics.owns(win.el)) return;   // (physics.js is moving it)
       e.preventDefault();
       var el = win.el;
       var downX = e.clientX, downY = e.clientY;
@@ -273,7 +273,7 @@
     // Double-clicking the title bar maximises / restores, like most desktops.
     bar.addEventListener("dblclick", function (e) {
       if (e.target.closest("button") || phone.matches) return;
-      if (!(TanOS.gravity && TanOS.gravity.owns(win.el))) toggleMax(win);
+      if (!(TanOS.physics && TanOS.physics.owns(win.el))) toggleMax(win);
     });
   }
 

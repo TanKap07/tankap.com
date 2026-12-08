@@ -15,7 +15,8 @@
     calculator: function (btn) { TanOS.apps.calculator.open(btn); },
     paint: function (btn) { TanOS.apps.paint.open(btn); },
     bin: function (btn) { TanOS.apps.bin.open(btn); },
-    notes: function (btn) { TanOS.apps.notes.open(btn); }
+    notes: function (btn) { TanOS.apps.notes.open(btn); },
+    physics: function (btn) { TanOS.apps.physics.open(btn); }
   };
   // Settings, the bin and the terminal are fixed: they can't be dragged anywhere or deleted
   // (only `rm` in the terminal can bin settings or the terminal).
@@ -35,6 +36,7 @@
   appIcon("calculator");
   appIcon("paint");
   appIcon("notes");
+  appIcon("physics");
   // ransom looks suspicious until it's allowed to run (see apps/ransom.js), and it starts
   // in the bin, so nobody stumbles on it by accident.
   if (ransom) iconFor(ransom);

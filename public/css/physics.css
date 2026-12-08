@@ -1,0 +1,82 @@
+/* Physics app (apps/physics.js) and what it does to the desktop (physics.js, snow.js) */
+
+/* The window: tiles for each world and extra, and a hint underneath. */
+.phys { padding: 14px 14px 14px; background: var(--base); color: var(--text); font: 12.5px/1.4 var(--font-ui); }
+.phys-label { margin: 0 2px 8px; color: var(--overlay); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.phys-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 14px; }
+.phys-tile {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 9px;
+  row-gap: 2px;
+  align-content: start;
+  min-height: 58px;
+  padding: 9px 10px 8px;
+  border: 1px solid var(--surface0);
+  background: var(--mantle);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .12s, background-color .12s;
+}
+.phys-glyph { grid-row: span 2; margin-top: 1px; }
+@media (hover: hover) { .phys-tile:hover { border-color: var(--surface2); } }
+.phys-tile[aria-pressed="true"] { border-color: var(--peach); background: color-mix(in srgb, var(--peach) 12%, var(--mantle)); }
+.phys-tile:focus-visible { outline: 1.5px solid var(--peach); outline-offset: 2px; }
+.phys-tile:disabled { cursor: default; opacity: .65; }
+.phys-glyph { width: 22px; height: 22px; fill: none; stroke: var(--peach); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.phys-name { font-weight: 500; }
+.phys-text { color: var(--subtext); font-size: 11px; line-height: 1.35; }
+.phys-hint { margin: 0; padding: 9px 11px; border-left: 2px solid var(--peach); background: var(--mantle); color: var(--subtext); font-size: 11.5px; }
+@media (max-width: 400px) { .phys-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* While things move: they're moved by their transform, so nothing else may animate, resize or
+   scroll them meanwhile. The one being held goes in front of the other icons. */
+.physics .window { transition: border-color .12s, opacity .12s; }
+.physics .window .rz { display: none; }
+.physics .window-physics:not(.maximized) .rz { display: block; }
+.physics .sticky { resize: none; }
+.physics .icons > div, .physics .titlebar, .physics .sticky-bar { touch-action: none; }
+.physics .icons > div .icon { cursor: grab; }
+.physics .icons > div.held { z-index: 5; }
+@media (max-width: 640px) { .physics .icons > div.held { position: relative; } }
+.physics-holding, .physics-holding * { cursor: grabbing !important; }
+
+/* The black hole, following the pointer: a dark core, a glowing edge and a tilted ring. */
+.blackhole { position: absolute; left: 0; top: 0; z-index: 100001; pointer-events: none; }
+.blackhole::before, .blackhole::after { content: ""; position: absolute; border-radius: 50%; }
+.blackhole::before {
+  left: -30px; top: -30px; width: 60px; height: 60px;
+  background: radial-gradient(circle, #000 0 50%, color-mix(in srgb, var(--mauve) 80%, transparent) 58%, transparent 72%);
+  box-shadow: 0 0 46px 10px color-mix(in srgb, var(--mauve) 28%, transparent);
+}
+.blackhole::after {
+  left: -62px; top: -15px; width: 124px; height: 30px;
+  border: 2px solid color-mix(in srgb, var(--peach) 75%, transparent);
+  border-left-color: transparent;
+  transform: rotate(-18deg);
+  animation: hole-ring 1.6s linear infinite;
+}
+@keyframes hole-ring { to { transform: rotate(-18deg) scaleX(-1); } }
+
+/* Earthquakes shake the wallpaper too. */
+.desktop.quaking::before { animation: quake .09s linear infinite alternate; }
+@keyframes quake { from { transform: translate(-3px, 1px); } to { transform: translate(3px, -1px); } }
+
+/* Weather (weather.js): one canvas over the desktop, under the snow. */
+.weather { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 99999; pointer-events: none; }
+
+/* An icon struck by lightning: charred and shaking, until it's in the bin. */
+.icons > div.struck .icon svg { filter: brightness(.3) sepia(1) saturate(4) hue-rotate(-25deg); animation: struck .07s linear infinite alternate; }
+.icons > div.struck .icon-label { opacity: .5; }
+@keyframes struck { from { translate: -1.5px .5px; } to { translate: 1.5px -.5px; } }
+
+/* A meteor landing jolts the wallpaper. */
+.desktop.jolt::before { animation: jolt .28s ease-out; }
+@keyframes jolt { 0% { transform: translate(0, 5px); } 30% { transform: translate(-3px, -3px); } 60% { transform: translate(2px, 1px); } 100% { transform: none; } }
+
+/* Snow: one canvas over the whole desktop that the pointer passes straight through. */
+.snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 100000; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) { .blackhole::after, .desktop.quaking::before, .desktop.jolt::before, .icons > div.struck .icon svg { animation: none; } }

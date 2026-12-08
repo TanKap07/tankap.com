@@ -28,6 +28,7 @@
       { label: "calculator", hint: "app", glyph: "calculator", open: function () { TanOS.apps.calculator.open(btn); } },
       { label: "paint", hint: "app", glyph: "paint", open: function () { TanOS.apps.paint.open(btn); } },
       { label: "notes", hint: "app", glyph: "notes", open: function () { TanOS.apps.notes.open(btn); } },
+      { label: "physics", hint: "app", glyph: "physics", open: function () { TanOS.apps.physics.open(btn); } },
       { label: "ransom", hint: "app", glyph: "ransom", open: function () { TanOS.openPath("ransom", btn); } },
       { label: "settings", hint: "app", glyph: "settings", open: function () { TanOS.apps.settings.open(btn); } },
       { label: "bin", hint: "app", glyph: "bin", open: function () { TanOS.apps.bin.open(btn); } }

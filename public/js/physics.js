@@ -1,9 +1,15 @@
-// `gravity` in the terminal: everything on the desktop falls like real things. Icons tumble,
-// bounce and pile up at the bottom of the screen; windows and sticky notes each drop to the floor
-// on their own, in front of everything else (nothing gets in their way, not even each other).
-// Pick anything up (an icon, a window by its title bar, a note by its top strip): it hangs from
-// where you hold it and swings, and letting go mid-swing throws it. A click still opens an icon.
-// `gravity` again floats everything back to where it was (so does a reload).
+// The physics engine behind the physics app (apps/physics.js): everything on the desktop turns
+// into real objects. Icons tumble, bounce and pile up; windows and sticky notes each fall on
+// their own, in front of everything else (nothing gets in their way, not even each other). Pick
+// anything up (an icon, a window by its title bar, a note by its top strip): it hangs from where
+// you hold it and swings, and letting go mid-swing throws it. A click still opens an icon.
+//
+// Worlds: gravity, moon (a sixth of the pull, floaty and bouncy), upside down (everything falls
+// up), sideways (it falls to the right), bouncy (rubber), jupiter (heavy), zero gravity
+// (everything drifts and bounces around) and black hole (everything spirals into the pointer).
+// On top of a world: an earthquake (the ground shakes), an explosion, slow motion, and the
+// weather in weather.js, which pushes things around through addForce and impulse.
+// Normal again floats everything back to where it was (so does a reload).
 //
 // How: a small rigid-body physics engine, after Erin Catto's Box2D Lite. Everything is made of
 // boxes (an icon is two: its picture and its label) with a position, an angle and speeds. Each
@@ -13,42 +19,63 @@
 // (warm starting), which is what lets a pile rest without jittering, and anything that has stopped
 // goes to sleep. Overlap is undone by moving things apart, never by speeding them up, so nothing
 // pops. Holding something is a soft spring between the pointer and the spot you grabbed. It's all
-// drawn with a CSS transform on top of where TanOS put each thing, so gravity off just takes the
-// transforms away again.
+// drawn with a CSS transform on top of where TanOS put each thing, so normal again just takes the
+// transforms away.
 (function () {
   "use strict";
 
   // ---------- how the world feels ----------
-  var GRAVITY = 2600;                    // px/s²
+  var G = 2600;                          // px/s², Earth's gravity here
   var STEP = 1 / 120;                    // seconds per physics step
   var ITERATIONS = 10;                   // passes over the contacts per step (more: stiffer piles)
   var PUSH_ITERATIONS = 4;               // passes moving overlapping things apart
   var SLOP = 0.5;                        // px of overlap left alone, so resting contacts stay put
   var PUSH = 0.25;                       // share of any deeper overlap undone per step,
   var MAX_PUSH = 600;                    // but never faster than this (px/s)
-  var BOUNCE_FROM = 160;                 // px/s: slower hits don't bounce, so things settle
   var MAX_SPEED = 3500, MAX_SPIN = 30;   // px/s, radians/s
-  var AIR = 0.02, AIR_SPIN = 0.3;        // drag, per second
   var DENSITY = 0.001;                   // mass per px²
   var HAND_HZ = 6, HAND_DAMPING = 0.75;  // the spring you hold things with
   var HAND_MAX = 20;                     // the most it pulls, in g
   var SLEEP_SPEED = 6, SLEEP_SPIN = 0.06, SLEEP_AFTER = 0.5;   // px/s, radians/s, seconds
+  var PULL = 800000, SWIRL = 0.55;       // the black hole: pull (px³/s²) and how much it swirls
   // Friction, bounce, and the random spin (radians/s) and sideways speed (px/s) things fall with.
   var ICON = { friction: 0.45, bounce: 0.25, spin: 1.6, drift: 60 };
   var WINDOW = { friction: 0.5, bounce: 0.12, spin: 0.3, drift: 20 };
   var NOTE = { friction: 0.5, bounce: 0.18, spin: 0.8, drift: 30 };
   var FLOOR = { friction: 0.8, bounce: 0 }, SIDE = { friction: 0.05, bounce: 0 };
 
+  // The worlds. gx, gy: gravity; ceiling: a lid on the desktop; bounce: the least bounce anything
+  // has; friction: times the usual; air, airSpin: drag per second; bounceFrom: slower hits don't
+  // bounce; sleep: still things may sleep; kick: things start drifting this fast; pull: the black hole.
+  var DEFAULTS = { gx: 0, gy: G, ceiling: false, bounce: 0, friction: 1, air: 0.02, airSpin: 0.3, bounceFrom: 160, sleep: true, kick: 0, pull: false };
+  var WORLDS = {
+    gravity: {},
+    moon: { gy: G / 6, ceiling: true, bounce: 0.45, air: 0.005, airSpin: 0.1, bounceFrom: 60 },
+    upside: { gy: -G, ceiling: true },
+    sideways: { gx: G, gy: 0, ceiling: true },
+    bouncy: { bounce: 0.86, bounceFrom: 25, friction: 0.5, air: 0.004, airSpin: 0.05 },
+    jupiter: { gy: G * 2.5, air: 0.04, airSpin: 0.6 },
+    zerog: { gy: 0, ceiling: true, bounce: 0.9, friction: 0.2, air: 0.005, airSpin: 0.02, bounceFrom: 8, sleep: false, kick: 170 },
+    blackhole: { gy: 0, ceiling: true, bounce: 0.3, air: 0.35, airSpin: 0.6, sleep: false, pull: true }
+  };
+  var GROUNDED = { gravity: true, moon: true, upside: true, sideways: true, bouncy: true, jupiter: true };   // something to stand on
+  var SLOW = 0.25;                       // slow motion: this much of normal speed
+
   var phone = window.matchMedia("(max-width: 640px)");
   var desktop = TanOS.desktop, root = document.documentElement;
 
-  var on = false, starting = 0, frame = 0, last = 0, acc = 0, stepNo = 0, ids = 0, noClickUntil = 0;
-  var bodies = [];                       // everything that falls
-  var walls = [];                        // the floor and the two sides (they never move)
+  var on = false, world = null, W = DEFAULTS, frame = 0, last = 0, acc = 0, stepNo = 0, ids = 0, noClickUntil = 0;
+  var bodies = [];                       // everything that's moving
+  var walls = [];                        // floor, left, right, ceiling (they only move in earthquakes)
   var arbiters = new Map();              // "id:id" -> the contacts between two bodies
   var grabs = new Map();                 // pointer id -> what it's holding
   var iconGroup = null;                  // icons touch each other, so they sleep and wake together
   var room = null;                       // the desktop's rectangle when we last looked
+  var hole = null, holeEl = null, pointer = null, calm = 0;   // the black hole (calm: after an explosion)
+  var quakeIn = 0, quakeLeft = 0, quakeT = 0, shakeX = 0, shakeY = 0;
+  var blastQueued = false, listeners = [];
+  var forces = new Set();                // extra pushes from weather.js (wind, tornado, flood...)
+  var speed = 1;                         // 1, or SLOW in slow motion
 
   // ---------- bodies ----------
   // Positions are in TanOS's pixels on the screen (y down); angles are radians, clockwise.
@@ -134,8 +161,9 @@
     b.box = [l, t, r, bt];
   }
 
-  // The floor along the bottom of the desktop and a wall up each side, reaching far above the top
-  // so anything thrown off the top of the screen comes back down inside.
+  // The floor along the bottom of the desktop, a wall up each side (reaching far above the top, so
+  // anything thrown off the top of the screen comes back down inside) and a ceiling along the top,
+  // which only some worlds have. bx, by: where each one is when the ground isn't shaking.
   function makeWall(feel) {
     var w = new Body(null, feel);
     w.shapes = [{ x: 0, y: 0, hw: 1, hh: 1 }];
@@ -146,7 +174,8 @@
     put(walls[0], d.left + d.width / 2, d.bottom + T / 2, d.width / 2 + T, T / 2);
     put(walls[1], d.left - T / 2, (top + bottom) / 2, T / 2, (bottom - top) / 2);
     put(walls[2], d.right + T / 2, (top + bottom) / 2, T / 2, (bottom - top) / 2);
-    function put(w, x, y, hw, hh) { w.x = x; w.y = y; w.shapes[0].hw = hw; w.shapes[0].hh = hh; }
+    put(walls[3], d.left + d.width / 2, d.top - T / 2, d.width / 2 + T, T / 2);
+    function put(w, x, y, hw, hh) { w.x = w.bx = x; w.y = w.by = y; w.shapes[0].hw = hw; w.shapes[0].hh = hh; }
   }
 
   // ---------- where two boxes touch (Box2D Lite's box-box test) ----------
@@ -262,12 +291,16 @@
     arb.step = stepNo;
   }
 
-  // Everything that's awake against the walls; icons against each other too. (Windows and notes
+  // Everything that's awake against the walls (and the ceiling, if this world has one); icons
+  // against each other too. (Windows and notes
   // only ever meet the walls.)
   function findContacts(awake) {
     awake.forEach(function (b) {
       bounds(b);
-      walls.forEach(function (w) { meet(w, b); });
+      walls.forEach(function (w, i) {
+        if (i < 3 || W.ceiling) meet(w, b);
+        else arbiters.delete(w.id + ":" + b.id);
+      });
     });
     var icons = awake.filter(function (b) { return b.icon; });
     for (var i = 0; i < icons.length; i++) {
@@ -307,7 +340,7 @@
       c.mt = 1 / (A.im + B.im + A.ii * (rr1 - rt1 * rt1) + B.ii * (rr2 - rt2 * rt2));
       // A hard hit bounces back with a share of the speed it came in with.
       var vn = normalSpeed(A, B, c);
-      c.target = vn < -BOUNCE_FROM ? -arb.bounce * vn : 0;
+      c.target = vn < -W.bounceFrom ? -Math.max(arb.bounce, W.bounce) * vn : 0;
       // Overlap past the slop gets moved apart (gently: see PUSH).
       c.push = Math.min(MAX_PUSH, PUSH / dt * Math.max(0, -c.sep - SLOP));
       c.pp = 0;
@@ -322,7 +355,7 @@
   }
 
   function solve(arb) {
-    var A = arb.a, B = arb.b, f = arb.friction;
+    var A = arb.a, B = arb.b, f = arb.friction * W.friction;
     arb.contacts.forEach(function (c) {
       // Not moving into each other (or bouncing off at the target speed)...
       var dp = c.mn * (c.target - normalSpeed(A, B, c)), p0 = c.pn;
@@ -365,7 +398,7 @@
     g.rx = rx; g.ry = ry; g.gamma = gamma;
     g.cx = (b.x + rx - g.tx) * beta;
     g.cy = (b.y + ry - g.ty) * beta;
-    g.max = dt * HAND_MAX * GRAVITY * m;
+    g.max = dt * HAND_MAX * G * m;
     b.w *= 0.99;                       // (so it settles, hanging from your hand)
     b.vx += b.im * g.ix; b.vy += b.im * g.iy; b.w += b.ii * (rx * g.iy - ry * g.ix);
   }
@@ -384,17 +417,22 @@
   // ---------- one step of the world ----------
   function step(dt) {
     stepNo++;
+    shake(dt);
     var awake = bodies.filter(function (b) { return !b.group.asleep; });
     if (!awake.length) return;
     findContacts(awake);
     var active = [];
     arbiters.forEach(function (arb) { if (arb.step === stepNo) active.push(arb); });
 
+    if (calm > 0) calm -= dt;
     awake.forEach(function (b) {
-      b.vy += GRAVITY * dt;
-      b.vx *= 1 - AIR * dt;
-      b.vy *= 1 - AIR * dt;
-      b.w *= 1 - AIR_SPIN * dt;
+      b.vx += W.gx * dt;
+      b.vy += W.gy * dt;
+      if (W.pull && hole && calm <= 0) suck(b, dt);
+      forces.forEach(function (fn) { fn(b, dt); });
+      b.vx *= 1 - W.air * dt;
+      b.vy *= 1 - W.air * dt;
+      b.w *= 1 - W.airSpin * dt;
       b.px = b.py = b.pw = 0;
     });
     active.forEach(function (arb) { prepare(arb, dt); });
@@ -422,12 +460,50 @@
     settle(dt);
   }
 
+  // The black hole pulls harder the closer things are, and sideways a little, so they swirl in
+  // instead of falling straight to the middle. Close in, things slow down and clump.
+  function suck(b, dt) {
+    var dx = hole.x - b.x, dy = hole.y - b.y, r = Math.sqrt(dx * dx + dy * dy) || 1;
+    var a = PULL / Math.max(r, 90), ux = dx / r, uy = dy / r;
+    b.vx += (ux - uy * SWIRL) * a * dt;
+    b.vy += (uy + ux * SWIRL) * a * dt;
+    if (r < 160) { var slow = 1 - 3 * dt; b.vx *= slow; b.vy *= slow; b.w *= slow; }
+  }
+
+  // Earthquakes: the floor and walls shake back and forth for a few seconds (and things standing
+  // on them go flying). The walls really move, so friction and collisions carry the shaking.
+  function shake(dt) {
+    if (quakeIn > 0) {
+      quakeIn -= dt;
+      if (quakeIn <= 0) { quakeLeft = 5.5; quakeT = 0; }
+    }
+    var x = 0, y = 0;
+    if (quakeLeft > 0) {
+      quakeT += dt;
+      quakeLeft -= dt;
+      var strength = Math.min(1, quakeT / 0.4) * Math.min(1, Math.max(0, quakeLeft) / 1.5);
+      x = strength * (16 * Math.sin(2 * Math.PI * 6.5 * quakeT) + 6 * Math.sin(2 * Math.PI * 13.1 * quakeT + 1));
+      y = strength * 6 * Math.sin(2 * Math.PI * 9.3 * quakeT);
+      bodies.forEach(function (b) { wake(b.group); });
+      if (quakeLeft <= 0) setTimeout(changed, 0);     // (over: let the app know)
+    }
+    walls.forEach(function (w) {
+      w.vx = (x - shakeX) / dt;
+      w.vy = (y - shakeY) / dt;
+      w.x = w.bx + x;
+      w.y = w.by + y;
+    });
+    shakeX = x;
+    shakeY = y;
+  }
+
   // Anything that's been still for a moment sleeps (and stops costing anything) until it's
   // grabbed, hit or the screen changes. Icons sleep and wake together, since they lean on each other.
+  // (Not in worlds where nothing ever settles, or while the ground shakes.)
   function settle(dt) {
     var groups = new Set();
     bodies.forEach(function (b) { if (!b.group.asleep) groups.add(b.group); });
-    groups.forEach(function (g) { g.still = true; });
+    groups.forEach(function (g) { g.still = W.sleep && quakeLeft <= 0 && quakeIn <= 0 && !forces.size; });
     bodies.forEach(function (b) {
       if (b.held || Math.abs(b.w) > SLEEP_SPIN || b.vx * b.vx + b.vy * b.vy > SLEEP_SPEED * SLEEP_SPEED) b.group.still = false;
     });
@@ -439,14 +515,16 @@
     });
   }
   function wake(g) { if (g) { g.asleep = false; g.quiet = 0; } }
+  function wakeAll() { bodies.forEach(function (b) { wake(b.group); }); }
 
-  // ---------- what falls ----------
+  // ---------- what moves ----------
   // Desktop icons; on bigger screens, windows and sticky notes too (phone windows fill the screen).
+  // Not the physics app's own window, so its buttons always stay where you left them.
   function candidates() {
     var list = Array.prototype.slice.call(desktop.querySelectorAll(":scope > .icons > div"));
     if (!phone.matches) {
       desktop.querySelectorAll(":scope > .window, :scope > .stickies > .sticky").forEach(function (el) {
-        if (!el.matches(".window-ransom, .window-ransom-pop")) list.push(el);
+        if (!el.matches(".window-physics, .window-ransom, .window-ransom-pop")) list.push(el);
       });
     }
     return list;
@@ -457,7 +535,7 @@
     if (el.classList.contains("window")) return !phone.matches && !el.classList.contains("maximized");
     return true;
   }
-  // Ready to fall: not opening, closing, being dragged or resized.
+  // Ready to join in: not opening, closing, being dragged or resized.
   function ready(el) {
     if (!present(el) || el.style.pointerEvents === "none") return false;
     if (el.matches(".closing, .dragging, .moving, .resizing")) return false;
@@ -467,12 +545,14 @@
       return frames.some(function (f) { return "transform" in f; });
     });
   }
-  // Notes are rebuilt whenever one is added or deleted: the new element takes over the old one's fall.
+  // Notes are rebuilt whenever one is added or deleted: the new element takes over the old one.
   function keyOf(el) {
     if (el.classList.contains("sticky")) return "note:" + el.dataset.id;
     var btn = el.querySelector(".icon");
     return btn && btn.dataset.key ? "icon:" + btn.dataset.key : null;
   }
+
+  function rand(n) { return (Math.random() * 2 - 1) * n; }
 
   function adopt(el, from) {
     var feel = el.classList.contains("window") ? WINDOW : el.classList.contains("sticky") ? NOTE : ICON;
@@ -491,14 +571,22 @@
     } else {
       b.x = mid.x - b.mx;
       b.y = mid.y - b.my;
-      b.w = (Math.random() * 2 - 1) * feel.spin;
-      b.vx = (Math.random() * 2 - 1) * feel.drift;
+      b.w = rand(feel.spin);
+      b.vx = rand(feel.drift);
+      if (W.kick) nudge(b);
     }
     b.lx = b.x; b.ly = b.y; b.la = b.a;
     b.group = b.icon ? iconGroup : { asleep: false, quiet: 0 };
     wake(b.group);
     bodies.push(b);
     return b;
+  }
+  // Off it drifts, in a random direction (zero gravity).
+  function nudge(b) {
+    var a = Math.random() * 2 * Math.PI, v = W.kick * (0.5 + Math.random() * 0.5);
+    b.vx += Math.cos(a) * v;
+    b.vy += Math.sin(a) * v;
+    b.w += rand(b.icon ? 0.8 : 0.25);
   }
 
   function drop(b) {
@@ -507,7 +595,7 @@
     b.el.classList.remove("held");
     arbiters.forEach(function (arb, key) { if (arb.a === b || arb.b === b) arbiters.delete(key); });
     grabs.forEach(function (g, id) { if (g.body === b) grabs.delete(id); });
-    if (!grabs.size) root.classList.remove("gravity-holding");
+    if (!grabs.size) root.classList.remove("physics-holding");
     wake(b.group);                       // (whatever leaned on it falls)
   }
 
@@ -520,14 +608,15 @@
     wake(b.group);
   }
 
-  // Back inside the desktop after it got smaller.
+  // Back inside the desktop (after it got smaller, or a ceiling appeared).
   function keepIn(b, d) {
     bounds(b);
-    var l = b.box[0], r = b.box[2], bottom = b.box[3];
+    var l = b.box[0], t = b.box[1], r = b.box[2], bottom = b.box[3];
     if (r - l > d.width) b.x += d.left + d.width / 2 - (l + r) / 2;
     else if (l < d.left) b.x += d.left - l;
     else if (r > d.right) b.x -= r - d.right;
     if (bottom > d.bottom) b.y -= bottom - d.bottom;
+    else if (W.ceiling && t < d.top) b.y += Math.min(d.top - t, d.bottom - bottom);
     b.lx = b.x; b.ly = b.y;
   }
 
@@ -538,6 +627,7 @@
       room = d;
       setWalls(d);
       bodies.forEach(function (b) { keepIn(b, d); wake(b.group); });
+      if (!hole || !pointer) hole = { x: d.left + d.width / 2, y: d.top + d.height / 2 };
     }
     var gone = new Map();
     bodies.slice().forEach(function (b) {
@@ -562,8 +652,8 @@
   }
 
   // ---------- drawing ----------
-  // Each thing's transform: from where TanOS put it to where it has fallen, in between the last
-  // two steps (so it's smooth at any frame rate). Resting things line up with the pixels again, so
+  // Each thing's transform: from where TanOS put it to where it is now, in between the last two
+  // steps (so it's smooth at any frame rate). Resting things line up with the pixels again, so
   // their text stays sharp.
   function draw(alpha) {
     var origins = new Map(), out = [];
@@ -592,6 +682,8 @@
       if (t !== b.drawn) out.push(b, t);
     });
     for (var i = 0; i < out.length; i += 2) { out[i].drawn = out[i + 1]; out[i].el.style.transform = out[i + 1]; }
+    if (holeEl && hole && room) holeEl.style.transform = "translate(" + (hole.x - room.left) + "px, " + (hole.y - room.top) + "px)";
+    desktop.classList.toggle("quaking", quakeLeft > 0);
   }
 
   function tick(now) {
@@ -599,9 +691,10 @@
     var elapsed = Math.min(0.25, Math.max(0, (now - last) / 1000));
     last = now;
     sync();
-    var awake = bodies.some(function (b) { return !b.group.asleep; });
+    if (blastQueued && bodies.length) { blastQueued = false; blast(); }
+    var awake = quakeIn > 0 || quakeLeft > 0 || forces.size > 0 || bodies.some(function (b) { return !b.group.asleep; });
     if (awake) {
-      acc += elapsed;
+      acc += elapsed * speed;
       for (var n = 0; acc >= STEP && n < 30; n++) {
         bodies.forEach(function (b) { b.lx = b.x; b.ly = b.y; b.la = b.a; });
         step(STEP);
@@ -625,6 +718,7 @@
 
   function down(e) {
     if (e.button !== 0 || grabs.has(e.pointerId)) return;
+    track(e);
     var el = grabbable(e.target), b = el && el._gravity;
     if (!b) return;
     e.preventDefault();
@@ -643,11 +737,19 @@
     });
     b.held++;
     wake(b.group);
-    root.classList.add("gravity-holding");
+    root.classList.add("physics-holding");
     try { e.target.setPointerCapture(e.pointerId); } catch (err) {}
   }
 
+  // The black hole follows the pointer around the desktop.
+  function track(e) {
+    if (!room || e.clientX < room.left || e.clientX > room.right || e.clientY < room.top || e.clientY > room.bottom) return;
+    pointer = { x: e.clientX, y: e.clientY };
+    if (W.pull) hole = pointer;
+  }
+
   function move(e) {
+    track(e);
     var g = grabs.get(e.pointerId);
     if (!g) return;
     g.tx = e.clientX;
@@ -659,7 +761,7 @@
     grabs.delete(id);
     g.body.held = Math.max(0, g.body.held - 1);
     if (!g.body.held) g.el.classList.remove("held");
-    if (!grabs.size) root.classList.remove("gravity-holding");
+    if (!grabs.size) root.classList.remove("physics-holding");
   }
   function up(e) {
     var g = grabs.get(e.pointerId);
@@ -674,11 +776,10 @@
 
   // ---------- on and off ----------
   function start() {
-    if (on) return;
     on = true;
-    root.classList.add("gravity");
+    root.classList.add("physics");
     if (TanOS.selection) TanOS.selection.clear();
-    walls = [makeWall(FLOOR), makeWall(SIDE), makeWall(SIDE)];
+    walls = [makeWall(FLOOR), makeWall(SIDE), makeWall(SIDE), makeWall(SIDE)];
     iconGroup = { asleep: false, quiet: 0 };
     room = null;
     window.addEventListener("pointerdown", down, true);
@@ -694,10 +795,14 @@
 
   // Everything floats back to where it was (or snaps back at once, for ransom).
   function stop(instant) {
-    clearTimeout(starting);
-    starting = 0;
+    if (instant && speed !== 1) { speed = 1; if (!on) changed(); }   // (ransom: slow motion ends too)
     if (!on) return;
     on = false;
+    world = null;
+    W = DEFAULTS;
+    quakeIn = quakeLeft = shakeX = shakeY = 0;
+    blastQueued = false;
+    forces.clear();
     cancelAnimationFrame(frame);
     window.removeEventListener("pointerdown", down, true);
     window.removeEventListener("pointermove", move, true);
@@ -706,7 +811,9 @@
     window.removeEventListener("click", swallowClick, true);
     window.removeEventListener("blur", letGoAll);
     grabs.clear();
-    root.classList.remove("gravity", "gravity-holding");
+    root.classList.remove("physics", "physics-holding");
+    desktop.classList.remove("quaking");
+    showHole(false);
     bodies.forEach(function (b) {
       var el = b.el;
       el._gravity = null;
@@ -719,32 +826,111 @@
     });
     bodies = [];
     arbiters.clear();
+    changed();
   }
 
-  TanOS.gravity = {
-    isOn: function () { return on; },
-    off: stop,
-    // Is this element falling (so its usual dragging should stand aside)?
-    owns: function (el) { return on && !!el && !!el._gravity; }
-  };
-
-  TanOS.addCommand("gravity", {
-    help: "make everything fall (gravity again floats it back)",
-    usage: [
-      '<span class="t-mauve">gravity</span>  make everything fall; gravity again floats it back',
-      '<span class="t-dim">Icons tumble and pile up, windows and notes drop to the floor on their own.</span>',
-      '<span class="t-dim">Pick up an icon, a title bar or a note\'s top strip; let go mid-swing to throw it.</span>'
-    ],
-    run: function () {
-      var print = TanOS.shell.print;
-      if (TanOS.locked) return print("gravity: not now.", "t-red");
-      if (on || starting) {
-        stop(false);
-        return print("Gravity off. Everything floats back to where it was.", "t-dim");
-      }
-      print("Turning on gravity…", "t-dim");
-      starting = setTimeout(function () { starting = 0; if (!TanOS.locked) start(); }, 250);
-      print("Grab anything and throw it. Type gravity again to float everything back.", "t-dim");
+  function showHole(show) {
+    if (show && !holeEl) {
+      holeEl = document.createElement("div");
+      holeEl.className = "blackhole";
+      holeEl.setAttribute("aria-hidden", "true");
+      desktop.appendChild(holeEl);
+    } else if (!show && holeEl) {
+      holeEl.remove();
+      holeEl = null;
     }
-  });
+  }
+
+  // Into another world (null: back to normal). Things keep going from wherever they are.
+  function enter(name) {
+    if (!name || !WORLDS[name]) { stop(false); return; }
+    if (TanOS.locked || name === world) return;
+    var was = on;
+    world = name;
+    W = Object.assign({}, DEFAULTS, WORLDS[name]);
+    if (!was) start();
+    calm = 0;
+    if (W.pull) hole = pointer || (room ? { x: room.left + room.width / 2, y: room.top + room.height / 2 } : null);
+    showHole(W.pull);
+    if (was) {
+      if (room) bodies.forEach(function (b) { keepIn(b, room); });
+      if (W.kick) bodies.forEach(nudge);
+      wakeAll();
+    }
+    changed();
+  }
+
+  // The ground shakes (in a world without ground, gravity comes on first and things fall).
+  function earthquake() {
+    if (TanOS.locked) return;
+    if (!GROUNDED[world]) { enter("gravity"); quakeIn = 0.9; }
+    else if (quakeLeft <= 0) quakeIn = 0.05;
+    changed();
+  }
+
+  // Everything is blown away from the middle of the floor (or the ceiling, or the black hole).
+  function explode() {
+    if (TanOS.locked) return;
+    if (!on) enter("gravity");
+    blastQueued = true;
+  }
+  function blast() {
+    var d = room, o;
+    if (W.pull && hole) o = hole;
+    else o = { x: d.left + d.width / 2, y: W.gy > 0 ? d.bottom : W.gy < 0 ? d.top : d.top + d.height / 2 };
+    bodies.forEach(function (b) {
+      var dx = b.x - o.x, dy = b.y - o.y, r = Math.sqrt(dx * dx + dy * dy) || 1;
+      var v = 900 + 2200 * Math.max(0, 1 - r / 1400);
+      b.vx += dx / r * v;
+      b.vy += dy / r * v;
+      b.w += rand(b.icon ? 10 : 2.5);
+    });
+    calm = 1;                            // (the black hole lets go for a moment)
+    wakeAll();
+  }
+
+  function changed() { listeners.forEach(function (fn) { fn(); }); }
+
+  TanOS.physics = {
+    world: function () { return world; },
+    isOn: function () { return on; },
+    quaking: function () { return quakeIn > 0 || quakeLeft > 0; },
+    enter: enter,
+    off: stop,
+    earthquake: earthquake,
+    explode: explode,
+    onChange: function (fn) { listeners.push(fn); },
+    // Is this element moving with the physics (so its usual dragging should stand aside)?
+    owns: function (el) { return on && !!el && !!el._gravity; },
+
+    // For weather.js: ---
+    // Gravity on, if nothing's moving yet (so there's something for the weather to push).
+    ensure: function () { if (!on && !TanOS.locked) enter("gravity"); return on; },
+    // fn(body, dt) every step for every moving thing (body.x, body.y: its middle; vx, vy, w:
+    // speeds; box: [left, top, right, bottom]; icon: is it an icon). Returns a function to remove it.
+    addForce: function (fn) {
+      forces.add(fn);
+      wakeAll();
+      return function () { forces.delete(fn); };
+    },
+    // A blast at a point (screen px): everything within radius is thrown away from it.
+    impulse: function (x, y, radius, power) {
+      bodies.forEach(function (b) {
+        var dx = b.x - x, dy = b.y - y, r = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (r > radius) return;
+        var v = power * (1 - r / radius);
+        b.vx += dx / r * v;
+        b.vy += dy / r * v - v * 0.35;
+        b.w += rand(b.icon ? 8 : 2);
+        wake(b.group);
+      });
+    },
+    room: function () { return room; },
+    gravity: function () { return { x: W.gx, y: W.gy }; },
+    grounded: function () { return !!GROUNDED[world]; },
+    // Slow motion: everything (the physics, the weather and the snow) runs at a quarter speed.
+    slow: function (yes) { if (yes && TanOS.locked) return; speed = yes ? SLOW : 1; changed(); },
+    isSlow: function () { return speed < 1; },
+    speed: function () { return speed; }
+  };
 })();

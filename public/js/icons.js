@@ -56,6 +56,14 @@
         '<path class="g-fold" d="M8 20c3-7 6-1 8-5s5-5 8-3"/>' +
         '<path class="g-dab" d="M20 19.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"/>' +
       "</svg>",
+    // Physics: a box tumbling through the air, and a ball that's already landed.
+    physics:
+      '<svg viewBox="0 0 32 32" aria-hidden="true">' +
+        '<path class="g-fold" d="M4 27.5h24"/>' +
+        '<path class="g-body" d="M6.4 8.6l6.9-2.1 2.1 6.9-6.9 2.1z"/>' +
+        '<path class="g-trail" d="M17.6 8.8c4.6.7 7.2 4.6 7.5 9.6"/>' +
+        '<circle class="g-ball" cx="22.4" cy="23.3" r="3.6"/>' +
+      "</svg>",
     notes:
       '<svg viewBox="0 0 32 32" aria-hidden="true">' +
         '<path class="g-body" d="M6 6h20v14l-6 6H6z"/>' +

@@ -64,7 +64,7 @@
   }
 
   // What's in a folder. In ~ that's everything on the desktop, in the desktop's order: the apps
-  // (settings, the bin, the terminal, calculator, paint, notes) aren't files, but they're there
+  // (settings, the bin, the terminal, calculator, paint, notes, physics) aren't files, but they're there
   // too, unless they've been binned or deleted. With `all`, hidden files as well.
   function desktopApp(name) {
     var b = TanOS.desktop.querySelector('.icons .icon[data-key="' + CSS.escape(name) + '"]');

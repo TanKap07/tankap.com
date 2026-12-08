@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="/css/piano.css">
   <link rel="stylesheet" href="/css/settings.css">
   <link rel="stylesheet" href="/css/calculator.css">
+  <link rel="stylesheet" href="/css/physics.css">
   <link rel="stylesheet" href="/css/paint.css">
   <link rel="stylesheet" href="/css/notes.css">
   <link rel="stylesheet" href="/css/ransom.css">
@@ -177,6 +178,7 @@
       <li>A terminal with its own small shell, Tab completion and history</li>
       <li>A playable piano using recordings of a real grand piano: the <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a> by Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>)</li>
       <li>Paint, which draws in the current theme's colours and keeps saved drawings, a calculator, and sticky notes for the desktop</li>
+      <li>A physics playground: a small rigid-body engine that makes the icons, windows and notes fall, tumble, pile up and get thrown, with nine worlds and weather: snow, thunderstorms, wind, tornadoes, floods, meteor showers and earthquakes</li>
       <li>A phone layout with a home screen, and all the content in plain HTML for search engines and screen readers</li>
     </ul>
   </article>
@@ -316,7 +318,7 @@
       <li><strong>Paint:</strong> open <code>paint</code> on the desktop. Its colours are the theme's own (Catppuccin Mocha, or greens in the Matrix), so entering or leaving the Matrix repaints your whole drawing. Undo even brings back a cleared drawing. Press <code>save</code> to keep it in Paint's saved drawings, and <code>saved</code> to open or delete them later.</li>
       <li><strong>Calculator:</strong> open <code>calculator</code> on the desktop and click the keys, or type: digits, <code>+ - * /</code> (or <code>x</code>), <code>Enter</code> for the answer, <code>Backspace</code> to delete and <code>c</code> to clear. In the terminal, <code>calc 12*(3+4)</code> works it out straight away.</li>
       <li><strong>Permissions:</strong> <code>chmod</code> in the terminal works like on Linux. <code>-r</code> stops something being read, <code>-w</code> stops it being changed, and <code>-x</code> stops it running (or a folder being entered); <code>+r</code>, <code>+w</code> and <code>+x</code> give them back. <code>help chmod</code> explains, <code>ls -l</code> shows them, and a reload resets everything.</li>
-      <li><strong>Gravity:</strong> type <code>gravity</code> in the terminal and everything falls: icons tumble and pile up at the bottom of the screen, and windows and notes drop to the floor. Pick up an icon, a window by its title bar or a note by its top strip: it swings from where you hold it, and letting go mid-swing throws it. Type <code>gravity</code> again to float everything back.</li>
+      <li><strong>Physics:</strong> open <code>physics</code> on the desktop and pick a world. <em>Gravity</em> drops everything to the bottom of the screen, <em>moon</em> makes it floaty, <em>upside down</em> makes it fall up, <em>sideways</em> makes it fall to the right, <em>bouncy</em> turns it all to rubber, <em>jupiter</em> makes it heavy, <em>zero gravity</em> sets it all drifting and a <em>black hole</em> follows your pointer and swallows everything. Grab an icon, a window by its title bar or a note by its top strip and throw it. Then add extras: <em>snow</em> (it settles on top of things), a <em>storm</em> (lightning burns a few icons, and they end up in the bin), <em>wind</em>, a <em>tornado</em>, a <em>flood</em> (everything floats), <em>meteors</em>, an <em>earthquake</em>, <em>explode</em> or <em>slow motion</em>. <em>Normal</em> floats it all back.</li>
       <li><strong>Bin:</strong> drag an icon onto <code>bin</code> (or right-click it) to delete it; <code>rm</code> in the terminal deletes things straight away, no bin. To get something back, right-click it in the bin or drag it out. Have a look inside: there might be something in there already.</li>
       <li><strong>Some files don't want to be opened.</strong> If TanOS refuses one, the terminal might know more.</li>
       <li><strong>Sticky notes:</strong> click <code>notes</code> on the desktop to stick a new note there. Drag it by its top strip, resize it from the corner, click the dot to change its colour. Notes stay in your browser for next time.</li>
@@ -343,13 +345,16 @@
   <script src="/js/apps/reader.js"></script>
   <script src="/js/apps/files.js"></script>
   <script src="/js/apps/terminal.js"></script>
-  <script src="/js/gravity.js"></script>
+  <script src="/js/physics.js"></script>
+  <script src="/js/snow.js"></script>
+  <script src="/js/weather.js"></script>
   <script src="/js/apps/piano.js"></script>
   <script src="/js/screensaver.js"></script>
   <script src="/js/apps/settings.js"></script>
   <script src="/js/apps/calculator.js"></script>
   <script src="/js/apps/paint.js"></script>
   <script src="/js/apps/notes.js"></script>
+  <script src="/js/apps/physics.js"></script>
   <script src="/js/apps/bin.js"></script>
   <script src="/js/apps/ransom.js"></script>
   <script src="/js/minis.js"></script>
